@@ -26,6 +26,7 @@ import '../lib/webAlert'   // remplace Alert.alert par les dialogues du navigate
 import AsyncStorage from '@react-native-async-storage/async-storage'
 import { empreinteHorsLigne, LONGUEUR_NOUVEAU_CODE, libelleAttente, longueurCode, problemeNouveauCode } from '../lib/codes'
 import { changerMonCode, connexionUtilisateur, messageReponse } from '../lib/codesDb'
+import { basculerSession, ouvrirSessionServeur } from '../lib/sessionServeur'
 
 // Sans internet, on ne se reconnecte que sur un téléphone où ce compte s'est
 // déjà connecté (empreinte du code, jamais le code lui-même).
@@ -264,7 +265,10 @@ export default function LoginScreen() {
   async function verifierPinUtilisateur(pinSaisi) {
     if (bloqueJusquaUser && Date.now() < bloqueJusquaUser) return
     setVerifEnCours(true)
-    let r = await connexionUtilisateur(selected.id, pinSaisi)
+    // Vérifie le code ET ouvre la session serveur ; ancienne vérification tant
+    // que la fonction `session` n'est pas déployée.
+    let r = await ouvrirSessionServeur(selected.id, pinSaisi)
+    if (r.statut === 'fonction_absente') r = await connexionUtilisateur(selected.id, pinSaisi)
     if (r.statut === 'hors_ligne') {
       r = (await verifierHorsLigne(selected.id, pinSaisi))
         ? { statut: 'ok', code_a_changer: false }
@@ -436,6 +440,9 @@ export default function LoginScreen() {
     // Visite par la tuile Superviseur : la vraie personne, avec le seul rôle
     // superviseur (écran des visites, rien d'autre).
     const utilisateur = compte.modeVisite ? { ...compte, role: 'superviseur' } : compte
+    // Les appels suivants portent le jeton de cette personne, s'il en a un sur
+    // ce téléphone (Face ID et hors ligne ne passent pas par le serveur).
+    basculerSession(utilisateur.id)
     const memeUtilisateur = userIdEnSession === utilisateur.id
     if (!memeUtilisateur) {
       resetJour()

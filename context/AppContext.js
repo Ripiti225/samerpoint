@@ -1,6 +1,7 @@
 import { createContext, useContext, useEffect, useRef, useState } from 'react'
 import { Alert, Platform } from 'react-native'
 import { COEFFICIENTS, depensesVides } from '../lib/constants'
+import { quitterSession } from '../lib/sessionServeur'
 
 const AppContext = createContext()
 
@@ -345,6 +346,7 @@ export function AppProvider({ children }) {
       depensesGerantCaisse, fournisseursGerantCaisse, paiesGerantCaisse,
     }
     sauvegarderDonneesOperationnelles(sessionRef.current)
+    quitterSession()
     setRoleActif(null)
     setRestaurantId(null)
     setRestaurantNom(null)
