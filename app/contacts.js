@@ -8,6 +8,10 @@
 // import-contacts-pos).
 // Onglet Analyse : les clients de la période en groupes (perdus, une seule
 // commande, fidèles, nouveaux) sur tout l'historique — lib/analyseClients.js.
+// Onglet Promo −20 % : clients qui ont gardé le code de l'autocollant de leur
+// sac, avec consentement, sans l'avoir utilisé (table promo_relances, fonction
+// import-promo-relances) — lib/promoRelances.js. Code et numéro masqués à
+// l'écran ; le numéro complet ne sert qu'à l'envoi.
 // Calculs : lib/contactsPeriode.js — Chargement : lib/contactsPeriodeDb.js
 // ──────────────────────────────────────────────────────────────────────────────
 import { router, useLocalSearchParams } from 'expo-router'
@@ -24,17 +28,24 @@ import { CANAUX_CONTACT, numerosUniques, parJour, parRestaurant, totaux } from '
 import { chargerContactsPeriode, chargerEquipeEtFournisseurs, chargerHistoriqueClients, dernierNumeroPOS } from '../lib/contactsPeriodeDb'
 import { aujourdhuiISO } from '../lib/contrats'
 import { PERIODES, plageDates, titrePeriode } from '../lib/equipe'
+import { JOURS_AVANT_FIN, jourCourt, listesRelance, messageRelance, numeroMasque } from '../lib/promoRelances'
+import { chargerPromoRelances } from '../lib/promoRelancesDb'
 import { libelleJour, periodePrecedente } from '../lib/periodeComparee'
 import { supabase } from '../lib/supabase'
 
 const PAR_PAGE = 100
+const PROMO = 'Promo −20 %'
+const LISTES_PROMO = [
+  { cle: 'bientot', label: `Expire dans ${JOURS_AVANT_FIN} j` },
+  { cle: 'tous', label: 'Jamais utilisé' },
+]
 
 export default function ContactsScreen() {
   const { roleActif, restaurantId } = useApp()
   const { styles, colors, accent, principale } = useEcranModerne('beige')
   const isGerant = roleActif === 'gerant'
   const isRH = roleActif === 'rh'
-  const onglets = isRH ? ['Équipe', 'Fournisseurs'] : ['Clients', 'Analyse', 'Équipe', 'Fournisseurs']
+  const onglets = isRH ? ['Équipe', 'Fournisseurs'] : ['Clients', 'Analyse', PROMO, 'Équipe', 'Fournisseurs']
   const avecPeriode = onglet => onglet === 'Clients' || onglet === 'Analyse'
 
   const [restaurants, setRestaurants] = useState([])
@@ -55,6 +66,9 @@ export default function ContactsScreen() {
   // Analyse : tout l'historique, lu seulement à l'ouverture de l'onglet (une fois par restaurant).
   const [historique, setHistorique] = useState(null) // { restoId, lignes }
   const [groupeActif, setGroupeActif] = useState(GROUPES_CLIENTS[0].cle)
+  // Promo −20 % : lu à l'ouverture de l'onglet (une fois par restaurant).
+  const [promo, setPromo] = useState(null) // { restoId, lignes }
+  const [listePromo, setListePromo] = useState(LISTES_PROMO[0].cle)
 
   const [recherche, setRecherche] = useState(typeof params.recherche === 'string' ? params.recherche : '')
   const [canal, setCanal] = useState(null) // Clients : null = tous, 'yango', 'glovo', 'autres'
@@ -90,7 +104,7 @@ export default function ContactsScreen() {
   }, [plageA, plageB, restoId, isRH])
 
   useEffect(() => { charger() }, [charger])
-  useEffect(() => { setNbAffiches(PAR_PAGE); setSelectionnes({}) }, [onglet, recherche, canal, restoId, plageA, groupeActif])
+  useEffect(() => { setNbAffiches(PAR_PAGE); setSelectionnes({}) }, [onglet, recherche, canal, restoId, plageA, groupeActif, listePromo])
 
   const historiquePret = historique?.restoId === restoId
   useEffect(() => {
@@ -105,6 +119,21 @@ export default function ContactsScreen() {
       })
     return () => { annule = true }
   }, [onglet, restoId, historiquePret])
+
+  const promoPret = promo?.restoId === restoId
+  useEffect(() => {
+    if (onglet !== PROMO || promoPret) return
+    let annule = false
+    chargerPromoRelances(restoId)
+      .then(lignes => { if (!annule) setPromo({ restoId, lignes }) })
+      .catch(() => {
+        if (annule) return
+        setPromo({ restoId, lignes: [] })
+        Alert.alert('Erreur', 'Impossible de charger les codes à relancer. Vérifiez la connexion.')
+      })
+    return () => { annule = true }
+  }, [onglet, restoId, promoPret])
+  const relances = useMemo(() => listesRelance(promoPret ? promo.lignes : []), [promo, promoPret])
 
   const profils = useMemo(() => (historiquePret ? profilsClients(historique.lignes) : []), [historique, historiquePret])
   const groupes = useMemo(() => (plageA ? groupesClients(profils, { ...plageA, aujourdhui: aujourdhuiISO() }) : null), [profils, plageA])
@@ -131,6 +160,10 @@ export default function ContactsScreen() {
       id: p.id, nom: p.numero, numero: p.numero, canaux: p.canaux,
       detail: `${p.partenaire} · ${p.fois} commande${p.fois > 1 ? 's' : ''} · dernière le ${libelleJour(p.derniere)} (${ilYa(p.depuis)})${p.fois > 1 ? ` · première le ${libelleJour(p.premiere)}` : ''}${!restoId && restoParId[p.restaurant_id] ? ` · ${restoParId[p.restaurant_id].nom}` : ''}`,
     })),
+    [PROMO]: relances[listePromo].map(r => ({
+      id: r.id, nom: numeroMasque(r.numero), numero: r.numero, masque: true, relance: r,
+      detail: `${r.code_masque} · gardé le ${r.active_le.slice(8, 10)}/${r.active_le.slice(5, 7)} · expire ${jourCourt(r.valide_au)}${!restoId && restoParId[r.restaurant_id] ? ` · ${restoParId[r.restaurant_id].nom}` : ''}`,
+    })),
     'Équipe': equipe.travailleurs.map(t => ({
       id: t.id, nom: t.nom, numero: t.contact,
       detail: `${t.poste || 'Équipe'}${!restoId && restoParId[t.restaurant_id] ? ` · ${restoParId[t.restaurant_id].nom}` : ''}`,
@@ -139,7 +172,7 @@ export default function ContactsScreen() {
       id: f.id, nom: f.nom, numero: f.contact,
       detail: `${f.type === 'cotisation' ? 'Cotisation' : 'Fournisseur'}${!restoId && restoParId[f.restaurant_id] ? ` · ${restoParId[f.restaurant_id].nom}` : ''}`,
     })),
-  }), [donnees, equipe, plageA, restoId, restoParId, groupes, groupeActif])
+  }), [donnees, equipe, plageA, restoId, restoParId, groupes, groupeActif, relances, listePromo])
   const trouves = (listes[onglet] || []).filter(c => !q || c.nom.toLowerCase().includes(q) || c.detail.toLowerCase().includes(q) || String(c.numero).includes(q))
   // Filtre par type (Clients et Analyse) : un client passé par Yango puis par Glovo apparaît sous les deux.
   const liste = avecPeriode(onglet) && canal ? trouves.filter(c => c.canaux?.includes(canal)) : trouves
@@ -148,6 +181,15 @@ export default function ContactsScreen() {
 
   const nbSelectionnes = Object.values(selectionnes).filter(Boolean).length
   const numerosSelectionnes = liste.filter(c => selectionnes[c.id]).map(c => c.numero)
+
+  // Promo −20 % : message pré-rempli (modifiable), en tutoiement comme l'autocollant.
+  function ouvrirComposeur(type) {
+    if (onglet === PROMO) {
+      const choisis = liste.filter(c => selectionnes[c.id]).map(c => c.relance)
+      setMessage(messageRelance(choisis, id => restoParId[id]?.nom))
+    }
+    setComposeur(type)
+  }
 
   function toutSelectionner() {
     const tous = {}
@@ -215,7 +257,7 @@ export default function ContactsScreen() {
           elements={PERIODES.map(p => ({ cle: p.key, label: p.key === 'custom' && periodeKey === 'custom' ? `📅 ${titrePeriode('custom', perso)}` : p.label }))} />
       )}
 
-      {loading || (onglet === 'Analyse' && !historiquePret) ? (
+      {loading || (onglet === 'Analyse' && !historiquePret) || (onglet === PROMO && !promoPret) ? (
         <View style={styles.loadingBox}><ActivityIndicator size="large" color={accent} /></View>
       ) : (
         <ScrollView style={styles.body} showsVerticalScrollIndicator={false}>
@@ -248,6 +290,20 @@ export default function ContactsScreen() {
             </>
           )}
 
+          {onglet === PROMO && (
+            <>
+              <View style={[styles.carte, { backgroundColor: teinte(principale, '14'), borderColor: teinte(principale, '40'), padding: 12 }]}>
+                <Text style={[styles.infoTxt, { color: colors.text, fontSize: 12.5 }]}>
+                  🎟️ Clients qui ont gardé leur remise en scannant l’autocollant de leur sac et accepté d’être recontactés, sans l’avoir encore utilisée. Mis à jour chaque heure.
+                </Text>
+              </View>
+              <View style={{ marginHorizontal: -14 }}>
+                <Puces ligne styles={styles} actif={listePromo} onChoisir={setListePromo}
+                  elements={LISTES_PROMO.map(l => ({ cle: l.cle, label: `${l.label} · ${relances[l.cle].length}` }))} />
+              </View>
+            </>
+          )}
+
           <View style={{ marginHorizontal: -14 }}>
             <Recherche value={recherche} onChange={setRecherche} styles={styles} colors={colors}
               placeholder={avecPeriode(onglet) ? '🔍 Rechercher un numéro…' : '🔍 Rechercher un nom, un numéro…'} />
@@ -270,9 +326,15 @@ export default function ContactsScreen() {
           )}
 
           {liste.length === 0 ? (
+            onglet === PROMO ? (
+              <Vide styles={styles} icone="🎟️"
+                texte={listePromo === 'bientot' ? `Aucun code n’expire dans les ${JOURS_AVANT_FIN} jours` : 'Aucun code à relancer'}
+                sous="Les clients qui gardent leur −20 % en scannant l’autocollant arrivent ici, chaque heure." />
+            ) : (
             <Vide styles={styles} icone={avecPeriode(onglet) ? '🛵' : onglet === 'Équipe' ? '👥' : '🧾'}
               texte={onglet === 'Analyse' ? 'Aucun client dans ce groupe' : onglet === 'Clients' ? (canal ? `Aucun client ${CANAUX_CONTACT.find(c => c.cle === canal).label} sur cette période` : 'Aucun numéro sur cette période') : 'Aucun contact'}
               sous={onglet === 'Analyse' ? 'Changez de période, de restaurant ou de groupe.' : onglet === 'Clients' ? 'Les numéros viennent des commandes Yango / Glovo (POS et Samtrackly).' : 'Ajoutez des numéros dans Paramètres.'} />
+            )
           ) : affiches.map(c => {
             const sel = !!selectionnes[c.id]
             return (
@@ -289,7 +351,7 @@ export default function ContactsScreen() {
                 <View style={{ flex: 1 }}>
                   <Text style={[styles.carteTitre, { fontSize: 14 }]}>{c.nom}</Text>
                   <Text style={styles.carteSous} numberOfLines={2}>{c.detail}</Text>
-                  {c.nom !== c.numero && <Text style={[styles.carteSous, { color: accent, fontWeight: '700' }]}>{c.numero}</Text>}
+                  {c.nom !== c.numero && !c.masque && <Text style={[styles.carteSous, { color: accent, fontWeight: '700' }]}>{c.numero}</Text>}
                 </View>
                 <TouchableOpacity hitSlop={6} onPress={() => Linking.openURL(`https://wa.me/${nettoyer(c.numero)}`).catch(() => Alert.alert('Erreur', "Impossible d'ouvrir WhatsApp."))}
                   style={{ backgroundColor: '#25D366', paddingHorizontal: 10, paddingVertical: 7, borderRadius: 10 }}>
@@ -315,8 +377,8 @@ export default function ContactsScreen() {
         }}>
           <Text style={{ fontSize: 14, fontWeight: '800', color: accent }}>{nbSelectionnes} contact{nbSelectionnes > 1 ? 's' : ''}</Text>
           <View style={{ flexDirection: 'row', gap: 8 }}>
-            <Bouton label="💬 SMS" variante="plein" couleur={principale} styles={styles} onPress={() => setComposeur('sms')} />
-            <Bouton label="WhatsApp" variante="plein" couleur="#25D366" styles={styles} onPress={() => setComposeur('whatsapp')} />
+            <Bouton label="💬 SMS" variante="plein" couleur={principale} styles={styles} onPress={() => ouvrirComposeur('sms')} />
+            <Bouton label="WhatsApp" variante="plein" couleur="#25D366" styles={styles} onPress={() => ouvrirComposeur('whatsapp')} />
           </View>
         </View>
       )}
