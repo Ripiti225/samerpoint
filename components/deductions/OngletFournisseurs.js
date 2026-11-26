@@ -1,13 +1,15 @@
 // Onglet Fournisseurs des déductions gérant : une carte par fournisseur
-// (dû, payé du jour, barre payé / dû, photo) ; toucher la carte ouvre la saisie.
+// (dû, payé du jour, barre payé / dû, photos — jusqu'à 5) ; toucher la carte ouvre la saisie.
 import { ActivityIndicator, Text, TouchableOpacity, View } from 'react-native'
 import { progressionFournisseur } from '../../lib/manquantsSaisie'
 import { estPhotoValide } from '../../lib/photoQueue'
-import { BarreProgression, BlocPhoto, Carte, Champ, Etiquette, Vide, useStyleChaleureux } from '../ui/StyleChaleureux'
+import { photosDeSaisie } from '../../lib/photosFacture'
+import { BarreProgression, Carte, Champ, Etiquette, Vide, useStyleChaleureux } from '../ui/StyleChaleureux'
+import BlocPhotosFacture from './BlocPhotosFacture'
 
 export default function OngletFournisseurs({
   fournisseursList, fournisseursGerantCaisse, chargement, ouverts, basculer,
-  getCreditVeille, majFournisseur, onPhoto, uploading, fmt,
+  getCreditVeille, majFournisseur, onPhoto, onRetirerPhoto, uploading, fmt,
   texteVide = 'Aucun fournisseur enregistré pour ce restaurant',
   sousTitre = null, // four => texte sous le nom (ex. « Ancien travailleur · parti le … »)
 }) {
@@ -23,7 +25,8 @@ export default function OngletFournisseurs({
         const creditV = getCreditVeille(four)
         const facture = parseFloat(data.montant_facture) || 0
         const prog = progressionFournisseur({ creditVeille: creditV, facture, paye: data.paye })
-        const photoOk = estPhotoValide(data.photoUri)
+        const photos = photosDeSaisie(data)
+        const photoOk = photos.some(estPhotoValide)
         const saisi = facture > 0 || prog.paye > 0
         const maj = champ => v => majFournisseur(four.id, four.nom, champ, v)
         return (
@@ -52,7 +55,7 @@ export default function OngletFournisseurs({
                       {prog.solde ? (prog.reste < 0 ? `Avance payée ${fmt(-prog.reste)}` : 'Soldé') : `Reste dû ${fmt(prog.reste)}`}
                     </Text>
                     {facture > 0
-                      ? <Text style={[styles.petitFort, { color: photoOk ? p.ok : p.erreur }]}>{photoOk ? '● Photo OK' : '● Photo requise'}</Text>
+                      ? <Text style={[styles.petitFort, { color: photoOk ? p.ok : p.erreur }]}>{photoOk ? (photos.length > 1 ? `● ${photos.length} photos` : '● Photo OK') : '● Photo requise'}</Text>
                       : null}
                   </View>
                 </>
@@ -70,8 +73,8 @@ export default function OngletFournisseurs({
                   <Champ style={{ flex: 1 }} libelle="Payé ce jour (FCFA)" accent keyboardType="numeric" placeholder="0"
                     value={data.paye || ''} onChangeText={maj('paye')} />
                 </View>
-                <BlocPhoto uri={data.photoUri} valide={photoOk} requis={facture > 0} label="Justificatif facture"
-                  onPress={() => onPhoto(four)} uploading={uploading} />
+                <BlocPhotosFacture photos={photos} valide={photoOk} requis={facture > 0} label="Justificatif facture"
+                  onAjouter={() => onPhoto(four)} onRetirer={i => onRetirerPhoto(four, i)} uploading={uploading} />
               </View>
             ) : null}
           </Carte>

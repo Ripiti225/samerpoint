@@ -16,6 +16,7 @@ import { separerFournisseurs } from '../lib/fournisseursAdmin'
 import { logErreur } from '../lib/logErreur'
 import { manquantsDeductions, resumeDeductions } from '../lib/manquantsSaisie'
 import { JOURS_HISTORIQUE_PRESENCE, dateIlYA, indexerPresences } from '../lib/presencesPaie'
+import { ajouterPhotoSaisie, colonnesPhotos, retirerPhotoSaisie } from '../lib/photosFacture'
 import { supabase } from '../lib/supabase'
 import { usePhoto } from '../lib/usePhoto'
 
@@ -253,7 +254,7 @@ export default function DeductionsGerantScreen() {
           nouveau_credit: nouveauCredit,
           facture,
           paye,
-          photo_url: data?.photoUri || null,
+          ...colonnesPhotos(data),
           motif: `${motifPrefix}facture ${facture} FCFA, payé ${paye} FCFA`,
           modified_by: userId || null,
         })
@@ -274,7 +275,7 @@ export default function DeductionsGerantScreen() {
           facture,
           paye,
           reste: nouveauCredit,
-          photo_url: data?.photoUri || null,
+          ...colonnesPhotos(data),
           saisi_par: 'gerant_caissier',
           caissier_nom: userNom || null,
         })
@@ -366,6 +367,29 @@ export default function DeductionsGerantScreen() {
     }))
   }
 
+  // Photos de la facture : calcul fait sur l'état le plus récent (`prev`), car
+  // l'ajout arrive après l'envoi de la photo, parfois plusieurs secondes plus tard.
+  function majPhotosFournisseur(four, calcul) {
+    const fourn = fournisseursList.find(f => f.id === four.id)
+    setFournisseursGerantCaisse(prev => ({
+      ...prev,
+      [four.id]: {
+        ...prev[four.id],
+        nom: four.nom,
+        ...calcul(prev[four.id]),
+        credit_veille: prev[four.id]?.credit_veille ?? (fourn?.credit_veille ?? 0),
+      }
+    }))
+  }
+
+  function ajouterPhotoFournisseur(four) {
+    gererPhoto(url => majPhotosFournisseur(four, saisie => ajouterPhotoSaisie(saisie, url)), 'depenses-gerant')
+  }
+
+  function retirerPhotoFournisseur(four, index) {
+    majPhotosFournisseur(four, saisie => retirerPhotoSaisie(saisie, index))
+  }
+
   function getCreditVeille(four) {
     const data = fournisseursGerantCaisse[four.id]
     if (data?.credit_veille !== undefined) return parseFloat(data.credit_veille) || 0
@@ -446,7 +470,8 @@ export default function DeductionsGerantScreen() {
             basculer={basculerFournisseur}
             getCreditVeille={getCreditVeille}
             majFournisseur={updateFournisseurGerant}
-            onPhoto={four => gererPhoto(url => updateFournisseurGerant(four.id, four.nom, 'photoUri', url), 'depenses-gerant')}
+            onPhoto={ajouterPhotoFournisseur}
+            onRetirerPhoto={retirerPhotoFournisseur}
             uploading={uploading}
             fmt={fmt}
           />
@@ -462,7 +487,8 @@ export default function DeductionsGerantScreen() {
             basculer={basculerFournisseur}
             getCreditVeille={getCreditVeille}
             majFournisseur={updateFournisseurGerant}
-            onPhoto={four => gererPhoto(url => updateFournisseurGerant(four.id, four.nom, 'photoUri', url), 'depenses-gerant')}
+            onPhoto={ajouterPhotoFournisseur}
+            onRetirerPhoto={retirerPhotoFournisseur}
             uploading={uploading}
             fmt={fmt}
           />

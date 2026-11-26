@@ -26,8 +26,10 @@ import { creerNotification } from '../lib/notificationsInterne'
 import { messageDecision, messagePointVerifie, nettoyerCommentaire, COMMENTAIRE_MAX, ciblesVerification } from '../lib/commentaireVerification'
 import { envoyerNotifFactureCorrigee } from '../lib/notifications'
 import PhotoJustificatif, { photoConsultable } from '../components/PhotoJustificatif'
+import VignettePhotosFacture from '../components/VignettePhotosFacture'
 import LitigesStockInitial from '../components/LitigesStockInitial'
 import { estPhotoEnAttente } from '../lib/photoQueue'
+import { photosDeLigne, photosDeSaisie } from '../lib/photosFacture'
 import { cloturesPOS, resumerEcartsGlobaux } from '../lib/cloturesCaisse'
 import { depensesSalairesShift } from '../lib/depensesShift'
 import { decisionEcartShiftPOS, SOURCE_DECISION_POS } from '../lib/ecartPOS'
@@ -388,7 +390,7 @@ export default function VerificationScreen() {
         .eq('point_id', point.id)
         .order('created_at'),
       supabase.from('historique_credit_fournisseurs')
-        .select('id, fournisseur_id, source, ancien_credit, nouveau_credit, facture, paye, photo_url, motif, modified_at, fournisseurs(nom)')
+        .select('id, fournisseur_id, source, ancien_credit, nouveau_credit, facture, paye, photo_url, photos_urls, motif, modified_at, fournisseurs(nom)')
         .eq('point_id', point.id)
         .order('modified_at', { ascending: true }),
       supabase.from('deverouillages_points')
@@ -1052,6 +1054,17 @@ export default function VerificationScreen() {
     }
     setPhotoSelectionnee({ uri, label })
     setModalPhoto(true)
+  }
+
+  // Facture fournisseur avec une ou plusieurs photos (Déductions gérant) :
+  // une seule → plein écran habituel ; plusieurs → galerie, une page par photo.
+  function voirPhotosFacture(photos, nom) {
+    const consultables = (photos || []).filter(photoConsultable)
+    if (consultables.length <= 1) {
+      voirPhoto(consultables[0] || photos?.[0], nom)
+      return
+    }
+    ouvriGalerie(consultables.map((uri, i) => ({ uri, label: `${nom || 'Facture'} — photo ${i + 1} / ${consultables.length}` })))
   }
 
   // ── Correction du nombre de commandes Yango / Glovo ──────────────────
@@ -2974,6 +2987,7 @@ export default function VerificationScreen() {
                       paye: pay,
                       reste: creditV + fact - pay,
                       photo_url: d.photoUri || null,
+                      photos_urls: photosDeSaisie(d),
                       caissier_nom: 'Gérant',
                     }
                   })
@@ -3017,10 +3031,9 @@ export default function VerificationScreen() {
                                   <Text style={[styles.listVal, { color: (f.paye || 0) > 0 ? '#3B6D11' : colors.textMuted }]}>{fmt(f.paye || 0)}</Text>
                                   <Text style={styles.listAuteur}>{f.caissier_nom || 'Gérant'}</Text>
                                 </View>
-                                {f.photo_url ? (
-                                  <TouchableOpacity onPress={() => voirPhoto(f.photo_url, f.fournisseurs?.nom)}>
-                                    <PhotoJustificatif uri={f.photo_url} style={styles.miniThumb} compact />
-                                  </TouchableOpacity>
+                                {photosDeLigne(f).length > 0 ? (
+                                  <VignettePhotosFacture photos={photosDeLigne(f)} style={styles.miniThumb}
+                                    onVoir={photos => voirPhotosFacture(photos, f.fournisseurs?.nom)} />
                                 ) : (
                                   <View style={styles.photoAbsenteThumb}>
                                     <Text style={styles.photoAbsenteThumbTxt}>📷</Text>
@@ -3118,10 +3131,9 @@ export default function VerificationScreen() {
                                   </Text>
                                   <Text style={styles.listAuteur}>{f.caissier_nom || 'Caissier'}</Text>
                                 </View>
-                                {f.photo_url ? (
-                                  <TouchableOpacity onPress={() => voirPhoto(f.photo_url, f.fournisseurs?.nom)}>
-                                    <PhotoJustificatif uri={f.photo_url} style={styles.miniThumb} compact />
-                                  </TouchableOpacity>
+                                {photosDeLigne(f).length > 0 ? (
+                                  <VignettePhotosFacture photos={photosDeLigne(f)} style={styles.miniThumb}
+                                    onVoir={photos => voirPhotosFacture(photos, f.fournisseurs?.nom)} />
                                 ) : (
                                   <View style={styles.photoAbsenteThumb}>
                                     <Text style={styles.photoAbsenteThumbTxt}>📷</Text>
@@ -4678,10 +4690,14 @@ export default function VerificationScreen() {
                 <Text style={styles.corrFourn}>{corrFacture.fournisseurs?.nom || 'Fournisseur'}</Text>
                 <Text style={styles.corrAncien}>Montant saisi : {fmt(parseFloat(corrFacture.facture) || 0)}</Text>
 
-                {corrFacture.photo_url ? (
-                  <TouchableOpacity onPress={() => voirPhoto(corrFacture.photo_url, corrFacture.fournisseurs?.nom)} activeOpacity={0.85}>
-                    <PhotoJustificatif uri={corrFacture.photo_url} style={styles.corrPhoto} />
-                    <Text style={styles.corrPhotoHint}>Toucher pour agrandir la facture</Text>
+                {photosDeLigne(corrFacture).length > 0 ? (
+                  <TouchableOpacity onPress={() => voirPhotosFacture(photosDeLigne(corrFacture), corrFacture.fournisseurs?.nom)} activeOpacity={0.85}>
+                    <PhotoJustificatif uri={photosDeLigne(corrFacture)[0]} style={styles.corrPhoto} />
+                    <Text style={styles.corrPhotoHint}>
+                      {photosDeLigne(corrFacture).length > 1
+                        ? `Toucher pour voir les ${photosDeLigne(corrFacture).length} photos de la facture`
+                        : 'Toucher pour agrandir la facture'}
+                    </Text>
                   </TouchableOpacity>
                 ) : (
                   <Text style={styles.corrPhotoHint}>Aucune photo de facture enregistrée</Text>

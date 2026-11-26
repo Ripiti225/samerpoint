@@ -16,9 +16,11 @@ import {
   ScrollView, StyleSheet, Text, TouchableOpacity, View,
 } from 'react-native'
 import PhotoJustificatif from '../components/PhotoJustificatif'
+import VisionneusePhotos from '../components/VisionneusePhotos'
 import { useApp } from '../context/AppContext'
 import { useTheme } from '../context/ThemeContext'
 import { journaliser } from '../lib/journal'
+import { colonnesPhotos, photosDeSaisie } from '../lib/photosFacture'
 import { supabase } from '../lib/supabase'
 
 // Plafond de lignes d'une réponse PostgREST. Au-delà, Supabase tronque en
@@ -71,7 +73,7 @@ export default function BrouillonsFournisseursScreen() {
   const [entries, setEntries] = useState([])
   const [loading, setLoading] = useState(true)
   const [busyId, setBusyId] = useState(null)
-  const [modalPhotoUri, setModalPhotoUri] = useState(null)
+  const [visionneuse, setVisionneuse] = useState(null) // { photos, index }
   const [modeSel, setModeSel] = useState(false)          // sélection multiple pour ignorer en lot
   const [selection, setSelection] = useState(() => new Set())
   const [busyLot, setBusyLot] = useState(false)
@@ -168,7 +170,7 @@ export default function BrouillonsFournisseursScreen() {
             restaurant_id: p.restaurant_id,
             restaurant_nom: restoNom[p.restaurant_id] || '', fournisseur_id: fid,
             nom: d?.nom || 'Fournisseur', facture, paye,
-            credit_veille: parseFloat(d?.credit_veille) || 0, photoUri: d?.photoUri || null,
+            credit_veille: parseFloat(d?.credit_veille) || 0, photoUri: d?.photoUri || null, photos: photosDeSaisie(d),
             doublon: facture > 0 && !!factByPF[k]?.has(facture),
           })
         }
@@ -232,7 +234,7 @@ export default function BrouillonsFournisseursScreen() {
         reste: nouveau,
         saisi_par: 'gerant_caissier',
         caissier_nom: CAISSIER_REINJECTION,
-        photo_url: entry.photoUri || null,
+        ...colonnesPhotos(entry),
       })
       if (txErr) throw txErr
 
@@ -540,10 +542,10 @@ export default function BrouillonsFournisseursScreen() {
                   Solde : {fmt(e.creditActuel)} → <Text style={{ fontWeight: '800', color: apres >= 0 ? '#A32D2D' : '#3B6D11' }}>{fmt(apres)}</Text> si réinjecté
                 </Text>
 
-                {e.photoUri && (
-                  <TouchableOpacity style={styles.photoRow} onPress={() => setModalPhotoUri(e.photoUri)}>
-                    <PhotoJustificatif uri={e.photoUri} style={styles.photoThumb} compact />
-                    <Text style={styles.photoTxt}>📷 Voir la facture</Text>
+                {e.photos.length > 0 && (
+                  <TouchableOpacity style={styles.photoRow} onPress={() => setVisionneuse({ photos: e.photos, index: 0 })}>
+                    <PhotoJustificatif uri={e.photos[0]} style={styles.photoThumb} compact />
+                    <Text style={styles.photoTxt}>{e.photos.length > 1 ? `📷 Voir la facture (${e.photos.length} photos)` : '📷 Voir la facture'}</Text>
                   </TouchableOpacity>
                 )}
 
@@ -629,11 +631,9 @@ export default function BrouillonsFournisseursScreen() {
       </Modal>
 
       {/* Photo plein écran */}
-      <Modal visible={!!modalPhotoUri} transparent animationType="fade">
-        <TouchableOpacity style={styles.photoOverlay} activeOpacity={1} onPress={() => setModalPhotoUri(null)}>
-          <PhotoJustificatif uri={modalPhotoUri} style={styles.photoFull} resizeMode="contain" />
-        </TouchableOpacity>
-      </Modal>
+      <VisionneusePhotos photos={visionneuse?.photos} index={visionneuse?.index || 0}
+        onIndex={index => setVisionneuse(v => (v ? { ...v, index } : v))}
+        onFermer={() => setVisionneuse(null)} />
     </SafeAreaView>
   )
 }
@@ -701,6 +701,4 @@ const makeStyles = (colors) => StyleSheet.create({
   pickerTitre: { fontSize: 15, fontWeight: '800', color: colors.text, marginBottom: 10, textAlign: 'center' },
   pickerRow: { paddingVertical: 12, borderBottomWidth: 0.5, borderBottomColor: colors.border },
   pickerRowTxt: { fontSize: 14, color: colors.text },
-  photoOverlay: { flex: 1, backgroundColor: 'rgba(0,0,0,0.9)', justifyContent: 'center', alignItems: 'center' },
-  photoFull: { width: '100%', height: '80%' },
 })

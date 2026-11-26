@@ -26,6 +26,7 @@ import { rattacherFondAuPoint } from '../lib/fondTresorerieDb'
 import { journaliser } from '../lib/journal'
 import { supabase } from '../lib/supabase'
 import { useFondTresorerie } from '../lib/useFondTresorerie'
+import { colonnesPhotos, photosDeSaisie } from '../lib/photosFacture'
 
 const STATUT_COLORS = {
   'Présent': { bg: '#EAF3DE', text: '#3B6D11' },
@@ -475,7 +476,7 @@ export default function RecapPointScreen() {
         facture: parseFloat(f.montant_facture) || 0,
         paye: parseFloat(f.paye) || 0,
         reste: (parseFloat(f.credit_veille) || 0) + (parseFloat(f.montant_facture) || 0) - (parseFloat(f.paye) || 0),
-        photo_url: f.photoUri || null,
+        ...colonnesPhotos(f),
         saisi_par: 'gerant',
       }))
     if (fourGerantRows.length > 0) {
@@ -1182,7 +1183,9 @@ export default function RecapPointScreen() {
                           {f.facture ? <Text style={{ fontSize: 10, color: '#888', marginTop: 2 }}>Facture: {f.facture}</Text> : null}
                           {(parseFloat(f?.montant_facture) > 0 || f.photoUri) && (
                             <Text style={{ fontSize: 10, color: f.photoUri ? '#3B6D11' : '#A32D2D', marginTop: 2 }}>
-                              {f.photoUri ? '📷 Photo jointe' : '⚠️ Photo manquante'}
+                              {f.photoUri
+                                ? (photosDeSaisie(f).length > 1 ? `📷 ${photosDeSaisie(f).length} photos jointes` : '📷 Photo jointe')
+                                : '⚠️ Photo manquante'}
                             </Text>
                           )}
                         </View>

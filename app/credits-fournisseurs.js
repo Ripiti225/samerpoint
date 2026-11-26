@@ -26,6 +26,8 @@ import FeuilleFournisseurAdmin from '../components/fournisseurs/FeuilleFournisse
 import FeuilleMontantDu from '../components/fournisseurs/FeuilleMontantDu'
 import FeuillePaiementDirection from '../components/fournisseurs/FeuillePaiementDirection'
 import PhotoJustificatif from '../components/PhotoJustificatif'
+import VignettePhotosFacture from '../components/VignettePhotosFacture'
+import VisionneusePhotos from '../components/VisionneusePhotos'
 import { useApp } from '../context/AppContext'
 import { useTheme } from '../context/ThemeContext'
 import {
@@ -39,6 +41,7 @@ import { appliquerFacturesMensuelles } from '../lib/facturesMensuelles'
 import { estDroitAncienTravailleur, sousTitreDepart } from '../lib/droitsAnciensTravailleurs'
 import { estAdministratif, libelleEcheance, separerFournisseurs, totalDu as totalDuListe } from '../lib/fournisseursAdmin'
 import { journaliser } from '../lib/journal'
+import { photosDeLigne } from '../lib/photosFacture'
 import { chargerDerniersRestes } from '../lib/derniersRestesFournisseurs'
 import { chargerGroupes } from '../lib/groupesDb'
 import { supabase } from '../lib/supabase'
@@ -133,7 +136,8 @@ export default function CreditsFournisseursScreen() {
   const [archivageId, setArchivageId] = useState(null)
   const [fournisseurAArchiver, setFournisseurAArchiver] = useState(null)
   const [archivageErreur, setArchivageErreur] = useState(null)
-  const [modalPhotoUri, setModalPhotoUri] = useState(null)
+  const [visionneuse, setVisionneuse] = useState(null) // { photos, index } : photos de facture en plein écran
+  const voirPhotos = (photos, index = 0) => setVisionneuse({ photos, index })
 
   // Vue « mouvements par mois » (factures + paiements enregistrés du mois)
   const [moisSel, setMoisSel] = useState(null)      // null = vue soldes ; 'YYYY-MM' = vue mois
@@ -236,7 +240,7 @@ export default function CreditsFournisseursScreen() {
 
       // Factures mensuelles automatiques : sans journée, datées du 1er.
       let mQ = supabase.from('transactions_fournisseurs')
-        .select('id, point_id, fournisseur_id, fournisseur_nom, facture, paye, photo_url, date_point, created_at, saisi_par, source')
+        .select('id, point_id, fournisseur_id, fournisseur_nom, facture, paye, photo_url, photos_urls, date_point, created_at, saisi_par, source')
         .eq('saisi_par', 'mensuel').is('point_id', null)
         .gte('date_point', debut).lt('date_point', finExcl)
       if (isGerant) mQ = mQ.eq('restaurant_id', restaurantId)
@@ -252,7 +256,7 @@ export default function CreditsFournisseursScreen() {
       const { data: transPoints } = pointIds.length
         ? await supabase
           .from('transactions_fournisseurs')
-          .select('id, point_id, fournisseur_id, fournisseur_nom, facture, paye, photo_url, date_point, created_at, saisi_par, source')
+          .select('id, point_id, fournisseur_id, fournisseur_nom, facture, paye, photo_url, photos_urls, date_point, created_at, saisi_par, source')
           .in('point_id', pointIds)
         : { data: [] }
       const trans = [...(transPoints || []), ...(mensuelles || [])]
@@ -1013,10 +1017,8 @@ ${mouvements.map(m => {
                     </View>
                     {g.factures.map((facture, index) => (
                       <View key={facture.id || `${g.id}-${facture.date}-${index}`} style={styles.moisFactureRow}>
-                        {facture.photo_url ? (
-                          <TouchableOpacity onPress={() => setModalPhotoUri(facture.photo_url)} activeOpacity={0.85}>
-                            <PhotoJustificatif uri={facture.photo_url} style={styles.moisFacturePhoto} compact />
-                          </TouchableOpacity>
+                        {facture.photos.length > 0 ? (
+                          <VignettePhotosFacture photos={facture.photos} style={styles.moisFacturePhoto} onVoir={voirPhotos} />
                         ) : (
                           <PhotoJustificatif uri={null} style={styles.moisFacturePhoto} compact />
                         )}
@@ -1024,10 +1026,10 @@ ${mouvements.map(m => {
                           <Text style={styles.moisFactureDate}>Facture du {fmtDate(facture.date)}</Text>
                           <Text style={styles.moisFactureMontant}>{fmt(facture.montant)}</Text>
                         </View>
-                        {facture.photo_url && (
-                          <TouchableOpacity onPress={() => setModalPhotoUri(facture.photo_url)} style={styles.moisFactureVoir}>
+                        {facture.photos.length > 0 && (
+                          <TouchableOpacity onPress={() => voirPhotos(facture.photos)} style={styles.moisFactureVoir}>
                             <MaterialCommunityIcons name="image-outline" size={15} color={colors.primary} />
-                            <Text style={styles.moisFactureVoirTxt}>Voir</Text>
+                            <Text style={styles.moisFactureVoirTxt}>{facture.photos.length > 1 ? `Voir (${facture.photos.length})` : 'Voir'}</Text>
                           </TouchableOpacity>
                         )}
                       </View>
@@ -1236,10 +1238,12 @@ ${mouvements.map(m => {
                       </View>
                     </View>
 
-                    {m.photo_url && (
-                      <TouchableOpacity style={styles.histoMvtPhoto} onPress={() => setModalPhotoUri(m.photo_url)}>
-                        <PhotoJustificatif uri={m.photo_url} style={styles.histoMvtPhotoThumb} compact />
-                        <Text style={styles.histoMvtPhotoTxt}>Voir la facture</Text>
+                    {photosDeLigne(m).length > 0 && (
+                      <TouchableOpacity style={styles.histoMvtPhoto} onPress={() => voirPhotos(photosDeLigne(m))}>
+                        <PhotoJustificatif uri={photosDeLigne(m)[0]} style={styles.histoMvtPhotoThumb} compact />
+                        <Text style={styles.histoMvtPhotoTxt}>
+                          {photosDeLigne(m).length > 1 ? `Voir la facture (${photosDeLigne(m).length} photos)` : 'Voir la facture'}
+                        </Text>
                       </TouchableOpacity>
                     )}
                   </View>
@@ -1578,31 +1582,10 @@ ${mouvements.map(m => {
         </SafeAreaView>
       </Modal>
 
-      {/* ── Modal photo facture ── */}
-      <Modal visible={!!modalPhotoUri} transparent animationType="fade">
-        <View style={{ flex: 1, backgroundColor: 'rgba(0,0,0,0.92)', justifyContent: 'center', alignItems: 'center' }}>
-          <TouchableOpacity
-            style={{ position: 'absolute', top: 50, right: 20, zIndex: 10 }}
-            onPress={() => setModalPhotoUri(null)}
-            hitSlop={{ top: 16, bottom: 16, left: 16, right: 16 }}
-          >
-            <MaterialCommunityIcons name="close" size={30} color="#FFFFFF" />
-          </TouchableOpacity>
-          {modalPhotoUri && (
-            <PhotoJustificatif
-              uri={modalPhotoUri}
-              style={{ width: '92%', height: '70%' }}
-              resizeMode="contain"
-            />
-          )}
-          <TouchableOpacity
-            style={{ marginTop: 20, backgroundColor: colors.primary, borderRadius: 14, paddingHorizontal: 32, paddingVertical: 13 }}
-            onPress={() => setModalPhotoUri(null)}
-          >
-            <Text style={{ fontSize: 14, fontWeight: '600', color: '#fff' }}>Fermer</Text>
-          </TouchableOpacity>
-        </View>
-      </Modal>
+      {/* ── Photos de facture (une ou plusieurs) ── */}
+      <VisionneusePhotos photos={visionneuse?.photos} index={visionneuse?.index || 0}
+        onIndex={index => setVisionneuse(v => (v ? { ...v, index } : v))}
+        onFermer={() => setVisionneuse(null)} couleur={colors.primary} />
 
     </SafeAreaView>
   )
