@@ -108,6 +108,15 @@ const SHIFT_LABELS = {
   personnalise: 'Perso',
 }
 
+// Photos jointes au commentaire d'un litige automatique (jusqu'à 5).
+// `commentaire_photos` porte la liste ; `commentaire_photo` (la première)
+// reste lue pour les lignes d'avant la liste.
+const PHOTOS_COMMENTAIRE_MAX = 5
+function photosCommentaire(l) {
+  if (Array.isArray(l?.commentaire_photos) && l.commentaire_photos.length) return l.commentaire_photos
+  return l?.commentaire_photo ? [l.commentaire_photo] : []
+}
+
 function getPlage(periodeKey, dateUnique, dateDebut, dateFin) {
   if (periodeKey === '1jour') return { debut: dateUnique, fin: dateUnique }
   if (periodeKey === 'hier') return { debut: HIER, fin: HIER }
@@ -910,7 +919,7 @@ export default function LitigesScreen() {
         .gt{border-top:1px solid #ccc;margin-top:8px;padding-top:8px;font-size:15px;font-weight:bold}
         .ok{color:#2E7D32;font-style:italic;font-size:11px}
         .com{margin:2px 0 6px 14px;font-size:11px;color:#444}
-        .ph{width:220px;max-height:300px;object-fit:contain;border:1px solid #ddd;border-radius:6px;margin-top:4px}
+        .ph{width:220px;max-height:300px;margin-right:6px;object-fit:contain;border:1px solid #ddd;border-radius:6px;margin-top:4px}
         .ph-l{font-size:9px;color:#888}
       </style></head><body>
       <h1>⚖️ Rapport Litiges${unResto ? ` — ${donnees[0].restaurant.nom}` : ''}</h1>
@@ -931,10 +940,10 @@ export default function LitigesScreen() {
       // est un lien : cliquée dans le PDF, elle s'ouvre en taille réelle.
       const extraCommentaire = l => {
         let h = l.commentaire ? `<div class="com">💬 ${esc(l.commentaire)}</div>` : ''
-        const u = l.commentaire_photo
-        if (typeof u === 'string' && /^https?:\/\//.test(u)) {
-          h += `<div class="com"><a href="${esc(u)}" target="_blank"><img class="ph" src="${esc(miniature(u, 110))}" alt="Photo du litige"></a>`
-            + `<div class="ph-l">Cliquer sur la photo pour l'agrandir</div></div>`
+        const photos = photosCommentaire(l).filter(u => typeof u === 'string' && /^https?:\/\//.test(u))
+        if (photos.length) {
+          h += `<div class="com">${photos.map((u, i) => `<a href="${esc(u)}" target="_blank"><img class="ph" src="${esc(miniature(u, 110))}" alt="Photo ${i + 1} du litige"></a>`).join(' ')}`
+            + `<div class="ph-l">Cliquer sur une photo pour l'agrandir</div></div>`
         }
         return h
       }
@@ -1301,8 +1310,8 @@ export default function LitigesScreen() {
                     {y.responsable_nom ? (
                       <Text style={styles.globalItemResp}>{y.responsable_nom}</Text>
                     ) : null}
-                    {y.commentaire || y.commentaire_photo ? (
-                      <Text style={styles.globalItemResp}>💬 {y.commentaire || ''}{y.commentaire_photo ? ' 📷' : ''}</Text>
+                    {y.commentaire || photosCommentaire(y).length ? (
+                      <Text style={styles.globalItemResp}>💬 {y.commentaire || ''}{photosCommentaire(y).length ? ` 📷 ${photosCommentaire(y).length}` : ''}</Text>
                     ) : null}
                   </View>
                   <Text style={[styles.globalItemMontant, { color: y.montant > 0 ? colors.error : colors.successDark }]}>
@@ -1325,8 +1334,8 @@ export default function LitigesScreen() {
                     {g.responsable_nom ? (
                       <Text style={styles.globalItemResp}>{g.responsable_nom}</Text>
                     ) : null}
-                    {g.commentaire || g.commentaire_photo ? (
-                      <Text style={styles.globalItemResp}>💬 {g.commentaire || ''}{g.commentaire_photo ? ' 📷' : ''}</Text>
+                    {g.commentaire || photosCommentaire(g).length ? (
+                      <Text style={styles.globalItemResp}>💬 {g.commentaire || ''}{photosCommentaire(g).length ? ` 📷 ${photosCommentaire(g).length}` : ''}</Text>
                     ) : null}
                   </View>
                   <Text style={[styles.globalItemMontant, { color: g.montant > 0 ? colors.error : colors.successDark }]}>
@@ -1594,7 +1603,7 @@ export default function LitigesScreen() {
       setPhotoRespEnvoi(true)
       try {
         const url = source === 'camera' ? await prendrePhoto('litiges') : await choisirPhoto('litiges')
-        if (url) setRespAuto(p => (p ? { ...p, photo: url } : p))
+        if (url) setRespAuto(p => (p ? { ...p, photos: [...(p.photos || []), url].slice(0, PHOTOS_COMMENTAIRE_MAX) } : p))
       } finally {
         setPhotoRespEnvoi(false)
       }
@@ -1618,14 +1627,14 @@ export default function LitigesScreen() {
     const detail = choisi ? detailApresChoix(litige, responsable_id || null, responsable_nom || null) : undefined
     const commentaire = String(respAuto.commentaire || '').trim() || null
     const commentaireChange = commentaire !== (litige.commentaire || null)
-    const photo = respAuto.photo || null
-    const photoChange = photo !== (litige.commentaire_photo || null)
+    const photos = respAuto.photos || []
+    const photoChange = JSON.stringify(photos) !== JSON.stringify(photosCommentaire(litige))
     if (!detail && !commentaireChange && !photoChange) { setRespAuto(null); return }
     setSaving(true)
     const { error } = await supabase.from(table).update({
       ...(detail ? { responsable_id: responsable_id || null, responsable_nom: responsable_nom || null, detail } : {}),
       ...(commentaireChange ? { commentaire } : {}),
-      ...(photoChange ? { commentaire_photo: photo } : {}),
+      ...(photoChange ? { commentaire_photos: photos.length ? photos : null, commentaire_photo: photos[0] || null } : {}),
       modified_at: new Date().toISOString(),
     }).eq('id', litige.id)
     setSaving(false)
@@ -2257,12 +2266,16 @@ export default function LitigesScreen() {
       <>
         <View style={styles.pastilleAuto}><Text style={styles.pastilleAutoTxt}>auto</Text></View>
         {l.commentaire ? <Text style={styles.ligneSous}>💬 {l.commentaire}</Text> : null}
-        {l.commentaire_photo ? (
-          <TouchableOpacity style={styles.regulPhotosRow} onPress={() => setPhotoPleinEcran(l.commentaire_photo)}
-            accessibilityRole="imagebutton" accessibilityLabel="Agrandir la photo">
-            <PhotoJustificatif uri={l.commentaire_photo} style={styles.regulPhotoThumb} compact />
-          </TouchableOpacity>
-        ) : null}
+        {photosCommentaire(l).length > 0 && (
+          <View style={styles.regulPhotosRow}>
+            {photosCommentaire(l).map((uri, i) => (
+              <TouchableOpacity key={i} onPress={() => setPhotoPleinEcran(uri)}
+                accessibilityRole="imagebutton" accessibilityLabel={`Agrandir la photo ${i + 1}`}>
+                <PhotoJustificatif uri={uri} style={styles.regulPhotoThumb} compact />
+              </TouchableOpacity>
+            ))}
+          </View>
+        )}
         {lignes.length > 0 && (
           <TouchableOpacity onPress={() => setDetailOuvert(detailOuvert === l.id ? null : l.id)}>
             <Text style={styles.lienDetail}>{detailOuvert === l.id ? 'Masquer le détail' : 'Voir le détail'}</Text>
@@ -2282,7 +2295,7 @@ export default function LitigesScreen() {
     return (
       <View style={{ alignItems: 'flex-end' }}>
         <TouchableOpacity
-          onPress={() => { setSaveError(null); setRechercheResp(''); setRespAuto({ table, litige: l, responsable_id: l.responsable_id || null, responsable_nom: l.responsable_nom || '', commentaire: l.commentaire || '', photo: l.commentaire_photo || null }) }}
+          onPress={() => { setSaveError(null); setRechercheResp(''); setRespAuto({ table, litige: l, responsable_id: l.responsable_id || null, responsable_nom: l.responsable_nom || '', commentaire: l.commentaire || '', photos: photosCommentaire(l) }) }}
           accessibilityRole="button"
         >
           <Text style={styles.lienResponsable}>Responsable / commentaire</Text>
@@ -3076,17 +3089,20 @@ export default function LitigesScreen() {
                   value={respAuto.commentaire}
                   onChangeText={v => setRespAuto(p => ({ ...p, commentaire: v }))}
                   placeholder="Ex : client remboursé car plat froid" placeholderTextColor="#bbb" />
-                <Text style={styles.formLabel}>Photo (facultative)</Text>
+                <Text style={styles.formLabel}>Photos (facultatives, {PHOTOS_COMMENTAIRE_MAX} au plus)</Text>
                 <View style={styles.regulPhotosRow}>
-                  {respAuto.photo ? (
-                    <View style={styles.regulPhotoWrap}>
-                      <PhotoJustificatif uri={respAuto.photo} style={styles.regulPhotoThumb} compact />
-                      <TouchableOpacity style={styles.regulPhotoDel} onPress={() => setRespAuto(p => ({ ...p, photo: null }))}
-                        accessibilityRole="button" accessibilityLabel="Retirer la photo">
+                  {(respAuto.photos || []).map((uri, i) => (
+                    <View key={i} style={styles.regulPhotoWrap}>
+                      <TouchableOpacity onPress={() => setPhotoPleinEcran(uri)} accessibilityRole="imagebutton" accessibilityLabel={`Agrandir la photo ${i + 1}`}>
+                        <PhotoJustificatif uri={uri} style={styles.regulPhotoThumb} compact />
+                      </TouchableOpacity>
+                      <TouchableOpacity style={styles.regulPhotoDel} onPress={() => setRespAuto(p => ({ ...p, photos: p.photos.filter((_, j) => j !== i) }))}
+                        accessibilityRole="button" accessibilityLabel={`Retirer la photo ${i + 1}`}>
                         <MaterialCommunityIcons name="close" size={14} color="#FFFFFF" />
                       </TouchableOpacity>
                     </View>
-                  ) : (
+                  ))}
+                  {(respAuto.photos || []).length < PHOTOS_COMMENTAIRE_MAX && (
                     <TouchableOpacity style={styles.regulPhotoAdd} onPress={ajouterPhotoRespAuto} disabled={photoRespEnvoi}
                       accessibilityRole="button" accessibilityLabel="Ajouter une photo">
                       <Text style={styles.regulPhotoAddTxt}>{photoRespEnvoi ? '…' : '＋'}</Text>
