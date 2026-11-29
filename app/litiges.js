@@ -9,6 +9,7 @@ import {
 import { MaterialCommunityIcons } from '@expo/vector-icons'
 import ChampDate, { CalendrierFr, CalendrierPeriode } from '../components/ChampDate'
 import PhotoJustificatif from '../components/PhotoJustificatif'
+import { miniature } from '../lib/miniature'
 import { useApp } from '../context/AppContext'
 import { useTheme } from '../context/ThemeContext'
 import { compterLitigesStockEnAttente } from '../lib/correctionStockInitial'
@@ -255,6 +256,7 @@ export default function LitigesScreen() {
   // Litige automatique dont on change le responsable : { table, litige, responsable_id, responsable_nom }
   const [respAuto, setRespAuto] = useState(null)
   const [photoRespEnvoi, setPhotoRespEnvoi] = useState(false)
+  const [photoPleinEcran, setPhotoPleinEcran] = useState(null)
 
   const plage = useMemo(
     () => getPlage(periodeKey, dateUnique, dateDebut, dateFin),
@@ -907,6 +909,9 @@ export default function LitigesScreen() {
         .recap-l{display:flex;justify-content:space-between;margin-bottom:5px;font-size:12px}
         .gt{border-top:1px solid #ccc;margin-top:8px;padding-top:8px;font-size:15px;font-weight:bold}
         .ok{color:#2E7D32;font-style:italic;font-size:11px}
+        .com{margin:2px 0 6px 14px;font-size:11px;color:#444}
+        .ph{width:220px;max-height:300px;object-fit:contain;border:1px solid #ddd;border-radius:6px;margin-top:4px}
+        .ph-l{font-size:9px;color:#888}
       </style></head><body>
       <h1>⚖️ Rapport Litiges${unResto ? ` — ${donnees[0].restaurant.nom}` : ''}</h1>
       <p class="sub">Période : ${periode} — Généré le ${new Date().toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' })}</p>`
@@ -921,6 +926,18 @@ export default function LitigesScreen() {
       }
       // Noms de caissiers venus du POS : jamais injectés tels quels dans le HTML.
       const esc = t => String(t || '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]))
+
+      // Commentaire et photo d'un litige automatique (Yango / Glovo). La photo
+      // est un lien : cliquée dans le PDF, elle s'ouvre en taille réelle.
+      const extraCommentaire = l => {
+        let h = l.commentaire ? `<div class="com">💬 ${esc(l.commentaire)}</div>` : ''
+        const u = l.commentaire_photo
+        if (typeof u === 'string' && /^https?:\/\//.test(u)) {
+          h += `<div class="com"><a href="${esc(u)}" target="_blank"><img class="ph" src="${esc(miniature(u, 110))}" alt="Photo du litige"></a>`
+            + `<div class="ph-l">Cliquer sur la photo pour l'agrandir</div></div>`
+        }
+        return h
+      }
 
       for (const d of donnees) {
         grandTotal += d.total
@@ -984,7 +1001,7 @@ export default function LitigesScreen() {
           d.yango.forEach(y => {
             const tl = TYPES_YANGO.find(t => t.key === y.type)?.label || y.type
             const mc = y.montant > 0 ? 'r' : 'g'
-            html += `<div class="item">${y.numero_commande ? `<span class="cmd">#${y.numero_commande}</span> — ` : ''}${tl}${resp(y.responsable_nom)}${y.notes ? ` — ${y.notes}` : ''} <span class="${mc}"><strong>${y.montant > 0 ? '+' : ''}${Math.round(y.montant).toLocaleString('fr-FR')} FCFA</strong></span></div>`
+            html += `<div class="item">${y.numero_commande ? `<span class="cmd">#${y.numero_commande}</span> — ` : ''}${tl}${resp(y.responsable_nom)}${y.notes ? ` — ${y.notes}` : ''} <span class="${mc}"><strong>${y.montant > 0 ? '+' : ''}${Math.round(y.montant).toLocaleString('fr-FR')} FCFA</strong></span></div>${extraCommentaire(y)}`
           })
           html += `</div>`
         }
@@ -996,7 +1013,7 @@ export default function LitigesScreen() {
           d.glovo.forEach(g => {
             const tl = TYPES_GLOVO.find(t => t.key === g.type)?.label || g.type
             const mc = g.montant > 0 ? 'r' : 'g'
-            html += `<div class="item">${g.numero_commande ? `<span class="cmd">#${g.numero_commande}</span> — ` : ''}${tl}${resp(g.responsable_nom)}${g.notes ? ` — ${g.notes}` : ''} <span class="${mc}"><strong>${g.montant > 0 ? '+' : ''}${Math.round(g.montant).toLocaleString('fr-FR')} FCFA</strong></span></div>`
+            html += `<div class="item">${g.numero_commande ? `<span class="cmd">#${g.numero_commande}</span> — ` : ''}${tl}${resp(g.responsable_nom)}${g.notes ? ` — ${g.notes}` : ''} <span class="${mc}"><strong>${g.montant > 0 ? '+' : ''}${Math.round(g.montant).toLocaleString('fr-FR')} FCFA</strong></span></div>${extraCommentaire(g)}`
           })
           html += `</div>`
         }
@@ -2241,7 +2258,10 @@ export default function LitigesScreen() {
         <View style={styles.pastilleAuto}><Text style={styles.pastilleAutoTxt}>auto</Text></View>
         {l.commentaire ? <Text style={styles.ligneSous}>💬 {l.commentaire}</Text> : null}
         {l.commentaire_photo ? (
-          <View style={styles.regulPhotosRow}><PhotoJustificatif uri={l.commentaire_photo} style={styles.regulPhotoThumb} compact /></View>
+          <TouchableOpacity style={styles.regulPhotosRow} onPress={() => setPhotoPleinEcran(l.commentaire_photo)}
+            accessibilityRole="imagebutton" accessibilityLabel="Agrandir la photo">
+            <PhotoJustificatif uri={l.commentaire_photo} style={styles.regulPhotoThumb} compact />
+          </TouchableOpacity>
         ) : null}
         {lignes.length > 0 && (
           <TouchableOpacity onPress={() => setDetailOuvert(detailOuvert === l.id ? null : l.id)}>
@@ -3023,6 +3043,17 @@ export default function LitigesScreen() {
             </View>
           </View>
         </ScrollView>
+      </Modal>
+
+      {/* ── Photo d'un litige en plein écran ── */}
+      <Modal visible={!!photoPleinEcran} transparent animationType="fade" onRequestClose={() => setPhotoPleinEcran(null)}>
+        <TouchableOpacity activeOpacity={1} onPress={() => setPhotoPleinEcran(null)} accessibilityLabel="Fermer la photo"
+          style={{ flex: 1, backgroundColor: 'rgba(0,0,0,0.95)', justifyContent: 'center', alignItems: 'center', padding: 12 }}>
+          {photoPleinEcran && <PhotoJustificatif uri={photoPleinEcran} style={{ width: '100%', height: '85%' }} resizeMode="contain" />}
+          <View style={{ position: 'absolute', top: 50, right: 20, backgroundColor: 'rgba(255,255,255,0.2)', borderRadius: 20, padding: 8 }}>
+            <MaterialCommunityIcons name="close" size={24} color="#FFFFFF" />
+          </View>
+        </TouchableOpacity>
       </Modal>
 
       {/* ── Modal responsable d'un litige automatique ── */}
