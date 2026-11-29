@@ -5,16 +5,14 @@
 // puis ce qui manque sur la fiche. Le bouton reste grisé tant que le modèle ne
 // peut pas être rempli entièrement : un contrat avec des trous ne part pas.
 //
-// Dates : un premier stage commence TOUJOURS à la date d'embauche (règle de
-// l'utilisateur, 14/10/2026), un stage suivant le lendemain du contrat signé
-// précédent ; un CDD/CDI commence le lendemain du contrat précédent, sinon à
-// l'embauche. La fin découle toujours de la durée (veille du même jour, n mois
-// plus tard) : le texte du contrat cite les deux, ils ne peuvent pas se contredire.
-// Un stage dont les premières périodes sont déjà passées est découpé en
-// plusieurs contrats (anciens + celui en cours), envoyés ensemble au gérant
-// (règle de l'utilisateur, 12/11/2026).
-// Type proposé à l'ouverture : Journalier → Stage, CDI → CDI, sinon CDD
-// (lib/miseAJourFiches.js, 29/10/2026).
+// Parcours (règle de l'utilisateur, 29/11/2026) : Stage 1 an depuis l'embauche,
+// puis CDD 2 ans, puis CDI. Le type est proposé selon l'ancienneté et reste
+// modifiable. On ne génère QUE le contrat en cours : sa signature vaut pour tout
+// le parcours, les périodes passées ne sont ni créées ni signées. Il retient
+// son numéro (« 2e contrat CDD »), affiché dans les listes, pas dans le texte.
+// Stage et CDD : dates calculées (lib/contrats.js → contratDuParcours), le
+// dernier contrat coupé à la limite du type. CDI : date de début choisie.
+// La fin découle toujours de la durée (veille du même jour, n mois plus tard).
 // ──────────────────────────────────────────────────────────────────────────────
 import { useEffect, useMemo, useState } from 'react'
 import { ActivityIndicator, Alert, Text, TouchableOpacity, View } from 'react-native'
@@ -25,8 +23,8 @@ import { debutParDefaut } from '../FormulaireContrat'
 import { Bouton, Champ, Feuille, Info, Libelle, Puces, teinte, useEcranModerne } from '../ui/EcranModerne'
 import { baremePour, differeDuBareme, montantsDepuisBareme } from '../../lib/baremes'
 import {
-  DUREES_MOIS, TYPES_CONTRAT, aujourdhuiISO, calculerDateFin, decouperEnPeriodes, finEffective, formatFR,
-  stageDepasseDouzeMois, validerDureeLibre,
+  DUREES_MOIS, TYPES_CONTRAT, aujourdhuiISO, calculerDateFin, contratDuParcours, formatFR, ordinalFR,
+  validerDureeLibre,
 } from '../../lib/contrats'
 import {
   completerFiche, corrigerContratRefuse, enregistrerBareme, genererContrats, marqueDuResto,
@@ -96,7 +94,7 @@ export default function FormulaireGeneration({
     const mois = d?.duree_mois || 3
     setDuree(DUREES_MOIS.includes(mois) ? mois : 'autre')
     setDureeLibre(DUREES_MOIS.includes(mois) ? '' : String(mois))
-    setDateDebut(d?.date_debut || debutParDefaut(travailleur, contratsExistants))
+    setDateDebut(d?.date_debut || debutCDI(travailleur))
     setMontants(d ? { ...d } : montantsDepuisBareme(baremePour(baremes, travailleur.poste, t), t))
     // Fiche d'avant : proposer nom / prénoms découpés depuis `nom`.
     const proposition = !travailleur.nom_famille && !travailleur.prenoms ? decouperNom(travailleur.nom) : {}
@@ -104,41 +102,45 @@ export default function FormulaireGeneration({
     setApercu(false)
     const d0 = donneesDepuisFiche({ ...travailleur }, marque, { type: t, duree_mois: mois, date_debut: '2000-01-01', date_fin: '2000-01-02', montants: {} })
     const manque = champsManquantsContrat(t, d0)
-    setOuverts(CHAMPS_FICHE.filter(c => manque.includes(c.libelle) || proposition[c.cle] !== undefined).map(c => c.cle))
+    // Sans date d'embauche, le parcours ne peut pas dater le contrat : on l'ouvre.
+    setOuverts(CHAMPS_FICHE.filter(c => manque.includes(c.libelle) || proposition[c.cle] !== undefined
+      || (c.cle === 'date_embauche' && !travailleur.date_embauche)).map(c => c.cle))
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [visible, travailleur?.id, contratRefuse?.id])
 
+  // CDI : à la fin des 2 ans de CDD (ou après le dernier contrat), modifiable.
+  function debutCDI(t) {
+    return contratDuParcours({ type: 'CDI', dateEmbauche: t?.date_embauche, contratsExistants, aujourdhui: aujourdhuiISO() })?.date_debut
+      || debutParDefaut(t, contratsExistants)
+  }
+
   function changerType(t) {
     setType(t)
+    if (t === 'CDI' && !contratRefuse) setDateDebut(debutCDI(trav))
     if (!contratRefuse) setMontants(montantsDepuisBareme(baremePour(baremes, trav.poste, t), t))
   }
 
   const estStage = type === 'Stage'
   const estCDI = type === 'CDI'
   const aujourdhui = aujourdhuiISO()
-  const suitUnContrat = (contratsExistants || []).some(c => finEffective(c))
-  const debutStage = contratRefuse?.donnees?.date_debut
-    || (suitUnContrat ? debutParDefaut(trav, contratsExistants) : (trav.date_embauche || ''))
-  const debut = estStage ? debutStage : dateDebut
   const mois = estCDI ? null : (duree === 'autre' ? validerDureeLibre(dureeLibre).mois : duree)
-  // Stage : découpé en contrats successifs jusqu'à celui en cours. Une
-  // correction après refus ne touche qu'un contrat, jamais découpé.
-  const periodes = useMemo(() => {
-    if (estCDI || !mois || !debut) return []
-    if (estStage && !contratRefuse) return decouperEnPeriodes(debut, mois, aujourdhui)
-    return [{ date_debut: debut, date_fin: calculerDateFin(debut, mois), passe: false }]
-  }, [estCDI, estStage, mois, debut, aujourdhui, contratRefuse])
-  const plusieurs = periodes.length > 1
-  const fin = periodes.length ? periodes[periodes.length - 1].date_fin : null
-  const debutDuStage = estStage
-    ? [...(contratsExistants || []).filter(c => c.type === 'Stage').map(c => c.date_debut), periodes[0]?.date_debut]
-      .filter(Boolean).sort()[0]
-    : null
-  const stageTropLong = estStage && stageDepasseDouzeMois(debutDuStage, fin)
+  // Stage / CDD : le contrat en cours du parcours. Une correction après refus
+  // garde les dates du contrat refusé ; un CDI garde la date choisie.
+  const parcours = useMemo(() => {
+    if (contratRefuse || estCDI) return null
+    return contratDuParcours({ type, dureeMois: mois, dateEmbauche: trav.date_embauche, contratsExistants, aujourdhui })
+  }, [contratRefuse, estCDI, type, mois, trav.date_embauche, contratsExistants, aujourdhui])
+  const debut = parcours ? parcours.date_debut : dateDebut
+  const fin = parcours ? parcours.date_fin
+    : (estCDI || !mois || !debut ? null : calculerDateFin(debut, mois))
+  const rang = parcours ? parcours.rang : (contratRefuse?.donnees?.rang || null)
+  const coupe = parcours && parcours.limite === parcours.date_fin && parcours.duree_mois !== mois
+  const nomType = estStage ? 'stage' : type
 
-  // Le dernier contrat (celui en cours) sert à l'aperçu et aux vérifications.
-  const choix = { type, duree_mois: mois, date_debut: plusieurs ? periodes[periodes.length - 1].date_debut : debut, date_fin: fin, montants }
-  const choixListe = estCDI ? [choix] : periodes.map(p => ({ ...choix, date_debut: p.date_debut, date_fin: p.date_fin }))
+  const choix = {
+    type, duree_mois: parcours ? parcours.duree_mois : mois, date_debut: debut, date_fin: fin, montants,
+    ...(rang ? { rang } : {}),
+  }
   const donnees = useMemo(() => donneesDepuisFiche(trav, marque, choix),
     [JSON.stringify(trav), marque, JSON.stringify(choix)]) // eslint-disable-line react-hooks/exhaustive-deps
   const manquants = travailleur ? champsManquantsContrat(type, donnees) : []
@@ -158,14 +160,9 @@ export default function FormulaireGeneration({
         if (retenir) await enregistrerBareme(trav.poste, type, montants).catch(() => {})
       }
       if (contratRefuse) await corrigerContratRefuse(contratRefuse, { travailleur: trav, choix }, ctx)
-      else await genererContrats({ travailleur: trav, choixListe, demandeId }, ctx)
+      else await genererContrats({ travailleur: trav, choixListe: [choix], demandeId }, ctx)
       const resto = travailleur.restaurants?.nom || 'son restaurant'
-      Alert.alert(
-        plusieurs ? `${choixListe.length} contrats envoyés` : 'Contrat envoyé',
-        plusieurs
-          ? `Le gérant de ${resto} va les faire signer à ${travailleur.nom}, l'un après l'autre.`
-          : `Le gérant de ${resto} va le faire signer à ${travailleur.nom}.`,
-      )
+      Alert.alert('Contrat envoyé', `Le gérant de ${resto} va le faire signer à ${travailleur.nom}.`)
       onGenere?.()
     } catch (e) {
       Alert.alert('Contrat non envoyé', e.message)
@@ -220,38 +217,38 @@ export default function FormulaireGeneration({
         </>
       )}
 
-      {estStage ? (
-        <Info icone="📅" styles={styles}>
-          {contratRefuse || suitUnContrat
-            ? `Ce stage commence le ${formatFR(debut)}${contratRefuse ? '' : ', le lendemain du contrat précédent'}.`
-            : trav.date_embauche
-              ? `Un stage commence toujours à la date d'embauche : le ${formatFR(trav.date_embauche)}.`
-              : "Un stage commence toujours à la date d'embauche : renseigne-la ci-dessous."}
-        </Info>
-      ) : (
+      {estCDI || contratRefuse ? (
         <ChampDate label="Date de début" valeur={dateDebut} onChange={setDateDebut} couleur={principale} />
-      )}
-      {plusieurs ? (
+      ) : parcours ? (
         <View style={{ padding: 12, borderRadius: 12, backgroundColor: teinte(accent, '14'), marginTop: 10, gap: 4 }}>
           <Text style={{ color: colors.text, fontWeight: '800' }}>
-            Les premières périodes sont déjà passées : {periodes.length} contrats seront créés
+            {ordinalFR(parcours.rang)} contrat {nomType} · du {formatFR(parcours.date_debut)} au {formatFR(parcours.date_fin)}
           </Text>
-          {periodes.map((p, i) => (
-            <Text key={p.date_debut} style={{ color: colors.text }}>
-              {i + 1}. Du {formatFR(p.date_debut)} au {formatFR(p.date_fin)}{p.passe ? ' — déjà passé' : ' — en cours'}
-            </Text>
-          ))}
-          <Text style={{ color: colors.textMuted, marginTop: 4 }}>
-            Ils partent tous au gérant, le travailleur les signe l&apos;un après l&apos;autre.
+          <Text style={{ color: colors.textMuted }}>
+            {parcours.rang > 1
+              ? 'Seul ce contrat est généré : sa signature vaut pour les périodes déjà passées.'
+              : "Premier contrat de ce type."}
           </Text>
         </View>
-      ) : fin ? <Info icone="🏁" styles={styles}>Fin du contrat : le {formatFR(fin)}</Info> : null}
-      {stageTropLong ? (
-        <Info icone="⚠️" styles={styles} couleur="#C2462B" gras>
-          Le stage dépasse 12 mois au total (depuis le {formatFR(debutDuStage)}) : le contrat de stage limite les renouvellements à 12 mois. Il faudrait passer en CDD.
+      ) : (
+        <Info icone="📅" styles={styles}>
+          {trav.date_embauche ? 'Choisis une durée.' : "Les dates partent de la date d'embauche : renseigne-la ci-dessous."}
+        </Info>
+      )}
+      {(estCDI || contratRefuse) && fin ? <Info icone="🏁" styles={styles}>Fin du contrat : le {formatFR(fin)}</Info> : null}
+      {coupe && !parcours.termine ? (
+        <Info icone="✂️" styles={styles}>
+          Raccourci à {parcours.duree_mois} mois : {estStage ? "le stage s'arrête à 1 an" : 'les CDD s\'arrêtent à 2 ans'} (le {formatFR(parcours.limite)}).
         </Info>
       ) : null}
-      {!estStage && contratDejaTermine(fin, aujourdhui) ? (
+      {parcours?.termine ? (
+        <Info icone="⚠️" styles={styles} couleur="#C2462B" gras>
+          {estStage
+            ? `L'année de stage est finie depuis le ${formatFR(parcours.limite)} : il faudrait passer en CDD.`
+            : `Les 2 ans de CDD sont finis depuis le ${formatFR(parcours.limite)} : il faudrait passer en CDI.`}
+        </Info>
+      ) : null}
+      {contratRefuse && !estCDI && contratDejaTermine(fin, aujourdhui) ? (
         <Info icone="⚠️" styles={styles} couleur="#C2462B">
           Avec cette durée, le contrat serait déjà terminé le {formatFR(fin)}. Choisis une date de début plus récente ou une durée plus longue.
         </Info>
@@ -318,8 +315,8 @@ export default function FormulaireGeneration({
       {envoi
         ? <ActivityIndicator size="large" color={accent} />
         : <Bouton grand styles={styles} couleur={principale} variante="plein"
-          label={contratRefuse ? 'Renvoyer au gérant' : plusieurs ? `Générer les ${periodes.length} contrats et envoyer au gérant` : 'Générer et envoyer au gérant'}
-          disabled={manquants.length > 0 || !modele} onPress={generer} />}
+          label={contratRefuse ? 'Renvoyer au gérant' : 'Générer et envoyer au gérant'}
+          disabled={manquants.length > 0 || !modele || !debut} onPress={generer} />}
     </Feuille>
   )
 }
