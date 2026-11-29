@@ -5,3 +5,7 @@
 
 ALTER TABLE litiges_glovo ADD COLUMN IF NOT EXISTS commentaire text;
 ALTER TABLE litiges_yango ADD COLUMN IF NOT EXISTS commentaire text;
+
+-- Photo facultative jointe au commentaire (une seule, URL du bucket photos).
+ALTER TABLE litiges_glovo ADD COLUMN IF NOT EXISTS commentaire_photo text;
+ALTER TABLE litiges_yango ADD COLUMN IF NOT EXISTS commentaire_photo text;

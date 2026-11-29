@@ -254,6 +254,7 @@ export default function LitigesScreen() {
   const [rechercheResp, setRechercheResp] = useState('')
   // Litige automatique dont on change le responsable : { table, litige, responsable_id, responsable_nom }
   const [respAuto, setRespAuto] = useState(null)
+  const [photoRespEnvoi, setPhotoRespEnvoi] = useState(false)
 
   const plage = useMemo(
     () => getPlage(periodeKey, dateUnique, dateDebut, dateFin),
@@ -1283,7 +1284,9 @@ export default function LitigesScreen() {
                     {y.responsable_nom ? (
                       <Text style={styles.globalItemResp}>{y.responsable_nom}</Text>
                     ) : null}
-                    {y.commentaire ? <Text style={styles.globalItemResp}>💬 {y.commentaire}</Text> : null}
+                    {y.commentaire || y.commentaire_photo ? (
+                      <Text style={styles.globalItemResp}>💬 {y.commentaire || ''}{y.commentaire_photo ? ' 📷' : ''}</Text>
+                    ) : null}
                   </View>
                   <Text style={[styles.globalItemMontant, { color: y.montant > 0 ? colors.error : colors.successDark }]}>
                     {y.montant > 0 ? '+' : ''}{fmtShort(y.montant)}
@@ -1305,7 +1308,9 @@ export default function LitigesScreen() {
                     {g.responsable_nom ? (
                       <Text style={styles.globalItemResp}>{g.responsable_nom}</Text>
                     ) : null}
-                    {g.commentaire ? <Text style={styles.globalItemResp}>💬 {g.commentaire}</Text> : null}
+                    {g.commentaire || g.commentaire_photo ? (
+                      <Text style={styles.globalItemResp}>💬 {g.commentaire || ''}{g.commentaire_photo ? ' 📷' : ''}</Text>
+                    ) : null}
                   </View>
                   <Text style={[styles.globalItemMontant, { color: g.montant > 0 ? colors.error : colors.successDark }]}>
                     {g.montant > 0 ? '+' : ''}{fmtShort(g.montant)}
@@ -1566,20 +1571,44 @@ export default function LitigesScreen() {
     chargerPointPasFait()
   }
 
+  // Photo facultative jointe au commentaire d'un litige automatique.
+  function ajouterPhotoRespAuto() {
+    async function executer(source) {
+      setPhotoRespEnvoi(true)
+      try {
+        const url = source === 'camera' ? await prendrePhoto('litiges') : await choisirPhoto('litiges')
+        if (url) setRespAuto(p => (p ? { ...p, photo: url } : p))
+      } finally {
+        setPhotoRespEnvoi(false)
+      }
+    }
+    if (Platform.OS === 'web') { executer('gallery'); return }
+    Alert.alert('Ajouter une photo', 'Choisissez la source', [
+      { text: 'Annuler', style: 'cancel' },
+      { text: '📷 Caméra', onPress: () => executer('camera') },
+      { text: '🖼 Galerie', onPress: () => executer('gallery') },
+    ])
+  }
+
   // Responsable d'un litige automatique : marqué « choisi à la main » pour que
   // le recalcul ne le remette pas sur le caissier (planEcriture).
   // Commentaire facultatif : colonne à part, jamais réécrite par le recalcul.
   async function sauvegarderRespAuto() {
     if (!respAuto) return
     const { table, litige, responsable_id, responsable_nom } = respAuto
-    const detail = detailApresChoix(litige, responsable_id || null, responsable_nom || null)
+    // Aucun responsable choisi : celui du calcul (ou déjà choisi) reste en place.
+    const choisi = !!(responsable_id || responsable_nom)
+    const detail = choisi ? detailApresChoix(litige, responsable_id || null, responsable_nom || null) : undefined
     const commentaire = String(respAuto.commentaire || '').trim() || null
     const commentaireChange = commentaire !== (litige.commentaire || null)
-    if (!detail && !commentaireChange) { setRespAuto(null); return }
+    const photo = respAuto.photo || null
+    const photoChange = photo !== (litige.commentaire_photo || null)
+    if (!detail && !commentaireChange && !photoChange) { setRespAuto(null); return }
     setSaving(true)
     const { error } = await supabase.from(table).update({
       ...(detail ? { responsable_id: responsable_id || null, responsable_nom: responsable_nom || null, detail } : {}),
       ...(commentaireChange ? { commentaire } : {}),
+      ...(photoChange ? { commentaire_photo: photo } : {}),
       modified_at: new Date().toISOString(),
     }).eq('id', litige.id)
     setSaving(false)
@@ -2211,6 +2240,9 @@ export default function LitigesScreen() {
       <>
         <View style={styles.pastilleAuto}><Text style={styles.pastilleAutoTxt}>auto</Text></View>
         {l.commentaire ? <Text style={styles.ligneSous}>💬 {l.commentaire}</Text> : null}
+        {l.commentaire_photo ? (
+          <View style={styles.regulPhotosRow}><PhotoJustificatif uri={l.commentaire_photo} style={styles.regulPhotoThumb} compact /></View>
+        ) : null}
         {lignes.length > 0 && (
           <TouchableOpacity onPress={() => setDetailOuvert(detailOuvert === l.id ? null : l.id)}>
             <Text style={styles.lienDetail}>{detailOuvert === l.id ? 'Masquer le détail' : 'Voir le détail'}</Text>
@@ -2230,7 +2262,7 @@ export default function LitigesScreen() {
     return (
       <View style={{ alignItems: 'flex-end' }}>
         <TouchableOpacity
-          onPress={() => { setSaveError(null); setRechercheResp(''); setRespAuto({ table, litige: l, responsable_id: l.responsable_id || null, responsable_nom: l.responsable_nom || '', commentaire: l.commentaire || '' }) }}
+          onPress={() => { setSaveError(null); setRechercheResp(''); setRespAuto({ table, litige: l, responsable_id: l.responsable_id || null, responsable_nom: l.responsable_nom || '', commentaire: l.commentaire || '', photo: l.commentaire_photo || null }) }}
           accessibilityRole="button"
         >
           <Text style={styles.lienResponsable}>Responsable / commentaire</Text>
@@ -3001,7 +3033,7 @@ export default function LitigesScreen() {
             {respAuto && (
               <Text style={[styles.ligneSous, { marginBottom: 12 }]}>
                 {respAuto.litige.notes || ''}{respAuto.litige.montant ? ` · ${fmtShort(respAuto.litige.montant)}` : ''}
-                {'\n'}Calcul automatique : {respAuto.litige.responsable_nom || 'personne'}. Votre choix ne sera plus remplacé par le calcul.
+                {'\n'}Responsable actuel : {respAuto.litige.responsable_nom || 'personne'}. Sans choix, il reste en place ; un autre choix ne sera plus remplacé par le calcul.
               </Text>
             )}
             {respAuto && renderResponsablePicker(respAuto.responsable_id, respAuto.responsable_nom,
@@ -3013,6 +3045,23 @@ export default function LitigesScreen() {
                   value={respAuto.commentaire}
                   onChangeText={v => setRespAuto(p => ({ ...p, commentaire: v }))}
                   placeholder="Ex : client remboursé car plat froid" placeholderTextColor="#bbb" />
+                <Text style={styles.formLabel}>Photo (facultative)</Text>
+                <View style={styles.regulPhotosRow}>
+                  {respAuto.photo ? (
+                    <View style={styles.regulPhotoWrap}>
+                      <PhotoJustificatif uri={respAuto.photo} style={styles.regulPhotoThumb} compact />
+                      <TouchableOpacity style={styles.regulPhotoDel} onPress={() => setRespAuto(p => ({ ...p, photo: null }))}
+                        accessibilityRole="button" accessibilityLabel="Retirer la photo">
+                        <MaterialCommunityIcons name="close" size={14} color="#FFFFFF" />
+                      </TouchableOpacity>
+                    </View>
+                  ) : (
+                    <TouchableOpacity style={styles.regulPhotoAdd} onPress={ajouterPhotoRespAuto} disabled={photoRespEnvoi}
+                      accessibilityRole="button" accessibilityLabel="Ajouter une photo">
+                      <Text style={styles.regulPhotoAddTxt}>{photoRespEnvoi ? '…' : '＋'}</Text>
+                    </TouchableOpacity>
+                  )}
+                </View>
               </>
             )}
             {saveError && <Text style={{ color: colors.error, fontSize: 12, marginBottom: 8, textAlign: 'center' }}>{saveError}</Text>}
