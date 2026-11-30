@@ -22,7 +22,7 @@ Deux choix ont été faits sans l'utilisateur, à lui confirmer :
 ## Où
 
 - **Administration → Salariés** : ajout et modification (nom, poste, contrat, société employeur, salaire mensuel, embauche, téléphone). Deux liens : « Fiches dans l'Équipe » (identité, pièces, fiche paie, archivage) et « Salaires du mois ».
-- **Équipe** : un filtre « 🏛️ Administration », visible du manager seul. Il n'y a ni présences ni paies de caisse pour ces salariés.
+- **Équipe** : un filtre « 🏛️ Administration », visible du manager et de la RH (30/11 : la RH complète leurs fiches ; salaires et espace Administration restent au manager). Il n'y a ni présences ni paies de caisse pour ces salariés.
 - **Salaires du mois** : la carte « 🏛️ Administration » (manager seul). Toucher une ligne permet d'ajouter des absences non payées et des avances.
 - **Trésorerie → À payer → Salaires** : à la validation, le dû « Administration » (`libelle = 'Salaires administration'`, sans restaurant) peut se détailler et se payer travailleur par travailleur, comme celui d'un restaurant.
 - **Résultat** : `lib/chargesMois.js` nomme la ligne « Salaires administration (mois) ». Comme elle n'a pas de restaurant, elle ne compte que dans le Résultat du groupe (`estChargeGroupe`).

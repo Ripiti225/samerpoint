@@ -302,8 +302,8 @@ export default function EquipeScreen() {
 
       <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.chipsBar} contentContainerStyle={styles.chipsContent}>
         {[{ id: null, nom: 'Tous' }, ...restaurants,
-          // Salariés de l'administration (sans restaurant) : manager seul.
-          ...(isManager || ['manager', 'directeur'].includes(roleActif) ? [{ id: db.FILTRE_ADMINISTRATION, nom: '🏛️ Administration' }] : [])].map(r => {
+          // Salariés de l'administration (sans restaurant) : manager et RH (fiches).
+          ...(isManager || ['manager', 'directeur', 'rh'].includes(roleActif) ? [{ id: db.FILTRE_ADMINISTRATION, nom: '🏛️ Administration' }] : [])].map(r => {
           const actif = restoId === r.id
           return (
             <TouchableOpacity key={r.id || 'tous'} style={[styles.chip, actif && styles.chipActive]} onPress={() => setRestoId(r.id)}>
