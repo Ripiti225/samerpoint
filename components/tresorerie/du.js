@@ -19,6 +19,7 @@ import {
   ajouterADette, ajouterPrevision, annulerCotisation, annulerPaiement, basculerDette, compterDetteDansResultat, enregistrerRetenueLitiges, chargerDusLoyer, enregistrerDu, payer, payerAvant, retirerAjoutDette, supprimerDu, supprimerPrevision,
 } from '../../lib/tresorerieDb'
 import { Bouton, Champ, ChampCalendrier, ChampMontant, Feuille, ItemIcone, Ligne, Pastille, Progression, Puces, TitreSection, styleCategorie, useStylesTreso } from './commun'
+import { SectionSalairesTravailleurs } from './salairesTravailleurs'
 
 // paye (vert) · a_payer (orange) · dette_recente (rouge) · dette (rouge foncé)
 export function couleursStatut(colors) {
@@ -59,9 +60,14 @@ export function peutModifierDu(niveau, du) {
 // onPayer(du, prevision?) ; onPrevoir(du) : ouvre la feuille de prévision ;
 // onAugmenter(du) : ajoute une nouvelle dette à celle-ci (créanciers seulement).
 export function FeuilleDetail({
-  du, paiements, classement, donnees, niveau, aujourdhui, nomResto, user, onFermer, onPayer, onModifier, onPrevoir, onAugmenter, apres,
+  du: duOuvert, paiements, classement, donnees, niveau, aujourdhui, nomResto, user, onFermer, onPayer, onModifier, onPrevoir, onAugmenter, apres,
 }) {
   const { styles, colors } = useStylesTreso()
+  // Version à jour du dû après un rechargement (montant changé depuis la fiche).
+  const du = duOuvert ? (donnees?.dus || []).find(d => d.id === duOuvert.id) || duOuvert : null
+  // Salaires détaillés par travailleur : on les paie depuis la section dédiée.
+  const [parTravailleur, setParTravailleur] = useState(false)
+  useEffect(() => { setParTravailleur(false) }, [du?.id])
   if (!du) return null
   const reste = resteDu(du, paiements)
   const nomCompte = id => donnees.comptes.find(c => c.id === id)?.nom || '?'
@@ -225,6 +231,11 @@ export function FeuilleDetail({
         <SectionRetenueLitiges du={du} donnees={donnees} niveau={niveau} user={user} apres={apres} />
       )}
 
+      {du.categorie === 'salaire' && du.restaurant_id && du.mois && (
+        <SectionSalairesTravailleurs du={du} paiements={paiements} donnees={donnees} niveau={niveau} nomResto={nomResto}
+          user={user} apres={apres} onDetailConnu={setParTravailleur} />
+      )}
+
       {CATEGORIES_COTISABLES.includes(du.categorie) && du.restaurant_id && (
         <SectionCotisation du={du} donnees={donnees} niveau={niveau} nomResto={nomResto} user={user} apres={apres} />
       )}
@@ -286,7 +297,7 @@ export function FeuilleDetail({
       })}
 
       <View style={{ gap: 8, marginTop: 6 }}>
-        {reste > 0 && peut(niveau, 'payer') && <Bouton icone="cash-fast" titre="Payer" onPress={() => onPayer(du)} />}
+        {reste > 0 && peut(niveau, 'payer') && !parTravailleur && <Bouton icone="cash-fast" titre="Payer" onPress={() => onPayer(du)} />}
         {peutAugmenter && (
           <Bouton secondaire icone="plus-circle-outline" titre="Ajouter une nouvelle dette" onPress={() => onAugmenter(du)} />
         )}
