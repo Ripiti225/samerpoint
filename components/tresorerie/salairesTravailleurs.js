@@ -340,7 +340,7 @@ function Paiement({ du, mode, selection, lignesEtat, donnees, nomResto, plafond,
         await repartirDejaPaye({ du, parts: v.parts }, user)
       } else {
         const compte = source === 'especes' ? null : source
-        const libelle = `Salaires · ${nomResto(du.restaurant_id)} · ${libelleMoisCourt(du.mois)} · ${noms.length > 3 ? `${noms.length} travailleurs` : noms.join(', ')}`
+        const libelle = `Salaires · ${du.restaurant_id ? nomResto(du.restaurant_id) : 'Administration'} · ${libelleMoisCourt(du.mois)} · ${noms.length > 3 ? `${noms.length} travailleurs` : noms.join(', ')}`
         await payerSalaires({ du, parts: v.parts, source: compte ? 'compte' : 'especes', compteId: compte, date, libelle, note }, user)
       }
       await onEnregistre()

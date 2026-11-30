@@ -16,6 +16,7 @@ import FeuilleEmployeurs from '../components/salaires/FeuilleEmployeurs'
 import { EnTete, Pastille, useEcranModerne } from '../components/ui/EcranModerne'
 import { useApp } from '../context/AppContext'
 import { chargerRestaurants } from '../lib/equipeDb'
+import { RESTO_ADMINISTRATION, cleEtat } from '../lib/paieAdministration'
 import { chargerEtatsDuMois, libelleMois, restoAvecPaie } from '../lib/paieDb'
 
 export const STATUTS_ETAT = {
@@ -89,14 +90,15 @@ export default function SalairesScreen() {
       ) : (
         <ScrollView style={styles.body} showsVerticalScrollIndicator={false}>
           {erreur ? <Text style={[styles.infoTxt, { color: '#B91C1C', flex: 0, marginBottom: 12 }]}>{erreur}</Text> : null}
-          {restaurants.map(r => {
-            const e = etats[r.id]
+          {/* Administration (salariés sans restaurant) : manager seul, comme l'espace Administration. */}
+          {[...restaurants, ...(estManager ? [RESTO_ADMINISTRATION] : [])].map(r => {
+            const e = etats[cleEtat(r)]
             const cfg = STATUTS_ETAT[e?.statut || 'aucun']
             return (
-              <TouchableOpacity key={r.id} style={styles.carte} activeOpacity={0.8} onPress={() => setOuvert(r)}>
+              <TouchableOpacity key={cleEtat(r)} style={styles.carte} activeOpacity={0.8} onPress={() => setOuvert(r)}>
                 <View style={styles.carteTop}>
                   <View style={{ flex: 1 }}>
-                    <Text style={styles.carteTitre}>{r.nom}</Text>
+                    <Text style={styles.carteTitre}>{r.administration ? '🏛️ ' : ''}{r.nom}</Text>
                     <Text style={styles.carteSous}>
                       {e ? `Reste à payer ${F(e.totaux?.reste_a_payer)} · brut bulletins ${F(e.totaux?.brut)}` : 'Aucun état pour ce mois'}
                     </Text>

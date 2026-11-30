@@ -46,6 +46,8 @@ export function titreDu(d, nomResto) {
   if (d.categorie === 'dette') return d.creancier || 'Créancier'
   if (d.categorie === 'autre') return `${d.libelle || 'Autre charge'} · ${d.restaurant_id ? nomResto(d.restaurant_id) : 'Groupe'}`
   if (d.categorie === 'admin') return `${d.libelle || 'Charge admin'}${d.restaurant_id ? ` · ${nomResto(d.restaurant_id)}` : ''}`
+  // Salaires des salariés sans restaurant (administration) : « Administration ».
+  if (d.categorie === 'salaire' && !d.restaurant_id) return 'Administration'
   return nomResto(d.restaurant_id)
 }
 
@@ -231,7 +233,7 @@ export function FeuilleDetail({
         <SectionRetenueLitiges du={du} donnees={donnees} niveau={niveau} user={user} apres={apres} />
       )}
 
-      {du.categorie === 'salaire' && du.restaurant_id && du.mois && (
+      {du.categorie === 'salaire' && du.mois && (
         <SectionSalairesTravailleurs du={du} paiements={paiements} donnees={donnees} niveau={niveau} nomResto={nomResto}
           user={user} apres={apres} onDetailConnu={setParTravailleur} />
       )}

@@ -273,7 +273,7 @@ export default function EquipeScreen() {
     setExporting(false)
   }
 
-  const sousTitre = tous ? 'Tous les restaurants' : resto?.nom || ''
+  const sousTitre = tous ? 'Tous les restaurants' : restoId === db.FILTRE_ADMINISTRATION ? 'Administration' : resto?.nom || ''
 
   return (
     <SafeAreaView style={styles.container}>
@@ -301,7 +301,9 @@ export default function EquipeScreen() {
       </View>
 
       <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.chipsBar} contentContainerStyle={styles.chipsContent}>
-        {[{ id: null, nom: 'Tous' }, ...restaurants].map(r => {
+        {[{ id: null, nom: 'Tous' }, ...restaurants,
+          // Salariés de l'administration (sans restaurant) : manager seul.
+          ...(isManager || ['manager', 'directeur'].includes(roleActif) ? [{ id: db.FILTRE_ADMINISTRATION, nom: '🏛️ Administration' }] : [])].map(r => {
           const actif = restoId === r.id
           return (
             <TouchableOpacity key={r.id || 'tous'} style={[styles.chip, actif && styles.chipActive]} onPress={() => setRestoId(r.id)}>

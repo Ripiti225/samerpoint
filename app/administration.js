@@ -12,6 +12,7 @@ import OngletAVenir, { rappelsEcran } from '../components/administration/OngletA
 import OngletContacts from '../components/administration/OngletContacts'
 import OngletDeclarations from '../components/administration/OngletDeclarations'
 import OngletDossiers from '../components/administration/OngletDossiers'
+import OngletSalaries from '../components/administration/OngletSalaries'
 import OngletSocietes from '../components/administration/OngletSocietes'
 import { Bouton, EnTete, Puces, Vide, useEcranModerne } from '../components/ui/EcranModerne'
 import { useApp } from '../context/AppContext'
@@ -63,6 +64,7 @@ export default function AdministrationScreen() {
     ...ONGLETS_FIXES.map(o => (o.cle === 'a_venir' && nbUrgents ? { ...o, label: `${o.label} (${nbUrgents})` } : o)),
     ...ORDRE_TYPES.map(t => ({ cle: t, label: TYPES[t].onglet })),
     { cle: 'contacts', label: '📇 Contacts' },
+    { cle: 'salaries', label: '🧑‍💼 Salariés' },
   ]
   const props = { donnees, aujourdhui, user, apres: charger, styles, colors, accent }
 
@@ -88,6 +90,7 @@ export default function AdministrationScreen() {
               {onglet === 'declarations' && <OngletDeclarations {...props} />}
               {TYPES[onglet] && <OngletDossiers key={onglet} type={onglet} {...props} />}
               {onglet === 'contacts' && <OngletContacts {...props} />}
+              {onglet === 'salaries' && <OngletSalaries {...props} />}
             </>
           )}
           <View style={{ height: 60 }} />

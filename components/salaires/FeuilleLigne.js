@@ -1,4 +1,5 @@
-// Saisies de la RH sur une ligne d'état : absences justifiées, éléments
+// Saisies de la RH sur une ligne d'état : absences justifiées (ou, pour un
+// salarié de l'administration, absences non payées), éléments
 // variables du brut (avec proposition calculée), avances. Chaque saisie porte
 // un motif. Enregistrer = recalcul de l'état (les saisies sont conservées).
 import { useEffect, useState } from 'react'
@@ -25,7 +26,7 @@ function proposer(cle, ligne, jours) {
   return 0
 }
 
-export default function FeuilleLigne({ visible, ligne, mois, onFermer, onEnregistrer }) {
+export default function FeuilleLigne({ visible, ligne, mois, onFermer, onEnregistrer, administration = false }) {
   const { styles, colors, accent } = useEcranModerne('orange')
   const [absences, setAbsences] = useState([])
   const [variables, setVariables] = useState([])
@@ -34,11 +35,12 @@ export default function FeuilleLigne({ visible, ligne, mois, onFermer, onEnregis
 
   useEffect(() => {
     if (!visible || !ligne) return
-    setAbsences(ligne.absences_justifiees || [])
+    // Administration : pas de pointage, on saisit les absences NON payées.
+    setAbsences((administration ? ligne.absences_retenues : ligne.absences_justifiees) || [])
     setVariables(ligne.elements_variables || [])
     setAvances(ligne.avances || [])
     setAjout(null)
-  }, [visible, ligne])
+  }, [visible, ligne, administration])
 
   if (!ligne) return null
   const { debut, fin } = bornesMois(mois)
@@ -75,8 +77,10 @@ export default function FeuilleLigne({ visible, ligne, mois, onFermer, onEnregis
 
   return (
     <Feuille visible={visible} styles={styles} onFermer={onFermer} titre={ligne.nom}
-      sous={`${ligne.jours_pointes} jours pointés · ${ligne.absences_non_justifiees} absence(s) non justifiée(s) · reste ${F(ligne.reste_a_payer)}`}>
-      <Libelle styles={styles}>Absences justifiées</Libelle>
+      sous={administration
+        ? `${ligne.jours_pointes} jours payés · ${ligne.absences_non_justifiees} absence(s) non payée(s) · reste ${F(ligne.reste_a_payer)}`
+        : `${ligne.jours_pointes} jours pointés · ${ligne.absences_non_justifiees} absence(s) non justifiée(s) · reste ${F(ligne.reste_a_payer)}`}>
+      <Libelle styles={styles}>{administration ? 'Absences non payées' : 'Absences justifiées'}</Libelle>
       {absences.length ? absences.map((a, i) => ligneListe(`${a.date.slice(8, 10)}/${a.date.slice(5, 7)} — ${a.motif}`, () => retirer(setAbsences, i), i))
         : <Text style={{ color: colors.textMuted }}>Aucune.</Text>}
 
@@ -94,7 +98,7 @@ export default function FeuilleLigne({ visible, ligne, mois, onFermer, onEnregis
 
       {!ajout ? (
         <View style={{ gap: 8, marginTop: 14 }}>
-          <Bouton styles={styles} couleur={accent} label="+ Absence justifiée" onPress={() => setAjout({ type: 'absence', motif: MOTIFS_ABSENCE[0] })} />
+          <Bouton styles={styles} couleur={accent} label={administration ? '+ Absence non payée' : '+ Absence justifiée'} onPress={() => setAjout({ type: 'absence', motif: MOTIFS_ABSENCE[0] })} />
           {aBulletin && <Bouton styles={styles} couleur={accent} label="+ Élément variable" onPress={() => setAjout({ type: 'variable', cle: 'gratification', montant: '', jours: '', motif: '' })} />}
           <Bouton styles={styles} couleur={accent} label="+ Avance" onPress={() => setAjout({ type: 'avance', montant: '', motif: '' })} />
         </View>
@@ -142,7 +146,9 @@ export default function FeuilleLigne({ visible, ligne, mois, onFermer, onEnregis
 
       <View style={{ marginTop: 18 }}>
         <Bouton styles={styles} grand couleur={accent} variante="plein" label="Enregistrer et recalculer"
-          onPress={() => onEnregistrer({ absences_justifiees: absences, elements_variables: variables, avances })} />
+          onPress={() => onEnregistrer(administration
+            ? { absences_justifiees: ligne.absences_justifiees || [], absences_retenues: absences, elements_variables: variables, avances }
+            : { absences_justifiees: absences, elements_variables: variables, avances })} />
       </View>
     </Feuille>
   )
