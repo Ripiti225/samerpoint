@@ -8,7 +8,7 @@ import { fmt } from '../../lib/tresorerie'
 
 const ICONES = {
   cheque: '🧾', echeance: '🏠', echeances_retard: '⚠️', prevision: '🗓️', coffre: '🔐',
-  charges: '🏛️', contrat: '📝', conge: '🌴', tache: '🧭',
+  charges: '🏛️', contrat: '📝', conge: '🌴', tache: '🧭', expiration: '📄', declaration: '🗓️',
 }
 
 export default function LigneDate({ ligne, aujourdhui, styles, colors }) {

@@ -28,6 +28,7 @@ const FILTRES = [
   { cle: 'tresorerie', label: '🏦 Trésorerie' },
   { cle: 'personnel', label: '👥 Personnel' },
   { cle: 'taches', label: '🧭 Tâches' },
+  { cle: 'administration', label: '🏛️ Administration' },
 ]
 
 export default function EvenementsScreen() {

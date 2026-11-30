@@ -1674,7 +1674,7 @@ export default function ParametresScreen() {
   function renderRoles() {
     const ids = accesRoles[roleConfigActif] || []
     const actives = new Set(ids)
-    const admin = TUILES.filter(t => t.admin)
+    const admin = TUILES.filter(t => t.admin && !t.managerSeul)
     const ops = TUILES.filter(t => !t.admin)
 
     const renderTuile = (t) => {
