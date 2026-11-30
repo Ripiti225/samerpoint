@@ -28,6 +28,9 @@ import { envoyerNotifFactureCorrigee } from '../lib/notifications'
 import PhotoJustificatif, { photoConsultable } from '../components/PhotoJustificatif'
 import VignettePhotosFacture from '../components/VignettePhotosFacture'
 import LitigesStockInitial from '../components/LitigesStockInitial'
+import ListeLitigesStockADecider from '../components/ListeLitigesStockADecider'
+import { chargerLitigesADecider } from '../lib/correctionStockInitial'
+import { litigesEnAttenteParPoint, texteLitigesNonDecides } from '../lib/litigesStockInitial'
 import { estPhotoEnAttente } from '../lib/photoQueue'
 import { photosDeLigne, photosDeSaisie } from '../lib/photosFacture'
 import { cloturesPOS, resumerEcartsGlobaux } from '../lib/cloturesCaisse'
@@ -117,6 +120,13 @@ export default function VerificationScreen() {
   // Un mois à la fois (les points à vérifier plus anciens restent en tête).
   const [mois, setMois] = useState(() => new Date().toISOString().slice(0, 7))
   const liste = useMemo(() => organiserPoints(points, mois), [points, mois])
+  // Litiges de stock initial en attente du restaurant, tous jours confondus :
+  // liste en tête, pastilles « À revoir » et avertissement avant vérification.
+  const [litigesADecider, setLitigesADecider] = useState([])
+  const litigesParPoint = useMemo(() => litigesEnAttenteParPoint(litigesADecider), [litigesADecider])
+  const recompterLitiges = useCallback(async (restoId) => {
+    setLitigesADecider(await chargerLitigesADecider(restoId))
+  }, [])
   // Onglet de la fiche d'un point : ventes · ecart · photos · depenses · argent · equipe · stock · historique
   const [ongletFiche, setOngletFiche] = useState('ventes')
   // Inventaire du point, affiché dans l'onglet Stock de la fiche
@@ -239,6 +249,7 @@ export default function VerificationScreen() {
         .gte('date', debut).lt('date', finExclue).order('date', { ascending: false }),
       supabase.from('points').select('*').eq('restaurant_id', restoId)
         .lt('date', debut).eq('valide', true).eq('verifie', false).order('date'),
+      recompterLitiges(restoId),
     ])
     const data = [...(enRetard.data || []), ...(duMois.data || [])]
     setPoints(data)
@@ -261,6 +272,7 @@ export default function VerificationScreen() {
   async function changerResto(resto) {
     setRestoSelectionne(resto)
     setPoints([])
+    setLitigesADecider([])
     await chargerPointsResto(resto.id)
   }
 
@@ -354,6 +366,15 @@ export default function VerificationScreen() {
     } finally {
       setCorrEntreeSaving(false)
     }
+  }
+
+  // Ouvre un point depuis une carte de litige : il peut être hors du mois affiché.
+  async function ouvrirPointParId(pointId) {
+    if (!pointId) return
+    const local = points.find(p => p.id === pointId)
+    if (local) return ouvrirPoint(local)
+    const { data } = await supabase.from('points').select('*').eq('id', pointId).maybeSingle()
+    if (data) ouvrirPoint(data)
   }
 
   async function ouvrirPoint(point) {
@@ -537,6 +558,8 @@ export default function VerificationScreen() {
       .filter(([lot, parts]) => rouverts[lot] || !['repartie', 'validee'].includes(parts[0]?.statut))
       .length
     if (comptages) restes.push(`${comptages} comptage${comptages > 1 ? 's' : ''} vérificateur non réparti${comptages > 1 ? 's' : ''}`)
+    const litiges = texteLitigesNonDecides(litigesParPoint[pointSelectionne?.id] || 0)
+    if (litiges) restes.push(litiges)
     return restes
   }
 
@@ -1954,6 +1977,12 @@ export default function VerificationScreen() {
           style={styles.body} showsVerticalScrollIndicator={false}
           refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor={colors.primary} />}
         >
+          <ListeLitigesStockADecider
+            litiges={litigesADecider}
+            par={userNom || roleActif || 'Manager'}
+            onDecide={() => recompterLitiges(restoSelectionne?.id)}
+            onOuvrirPoint={ouvrirPointParId}
+          />
           {liste.aVerifier.length === 0 && liste.historique.length === 0 ? (
             <View style={styles.emptyBox}>
               <MaterialCommunityIcons name="calendar-blank-outline" size={42} color={colors.textMuted} />
@@ -1979,6 +2008,7 @@ export default function VerificationScreen() {
                           <Text style={styles.carteDate}>{formatJour(point.date)}</Text>
                           <View style={styles.alertes}>
                             {enRetard && puce('rouge', 'En retard · mois précédent')}
+                            {litigesParPoint[point.id] > 0 && puce('orange', texteLitigesNonDecides(litigesParPoint[point.id]))}
                             {alertes.map(al => puce(al.ton, al.texte))}
                           </View>
                         </View>
@@ -1994,20 +2024,27 @@ export default function VerificationScreen() {
                 <>
                   <Text style={styles.titreListe}>Historique</Text>
                   <View style={styles.listeCompacte}>
-                    {liste.historique.map((point, i) => (
+                    {liste.historique.map((point, i) => {
+                      const aRevoir = point.verifie && litigesParPoint[point.id] > 0
+                      return (
                       <TouchableOpacity
                         key={point.id}
                         style={[styles.ligneCompacte, i > 0 && styles.ligneCompacteSep]}
                         onPress={() => ouvrirPoint(point)}
                         accessibilityRole="button"
-                        accessibilityLabel={`${formatJour(point.date)}, ${point.verifie ? 'vérifié' : 'en cours'}`}
+                        accessibilityLabel={`${formatJour(point.date)}, ${aRevoir ? 'à revoir' : point.verifie ? 'vérifié' : 'en cours'}`}
                       >
-                        <View style={[styles.pointStatut, { backgroundColor: point.verifie ? colors.success : colors.textMuted }]} />
-                        <Text style={styles.ligneDate}>{formatJour(point.date)}{!point.valide ? ' · en cours' : ''}</Text>
+                        <View style={[styles.pointStatut, {
+                          backgroundColor: aRevoir ? colors.warningDark : point.verifie ? colors.success : colors.textMuted,
+                        }]} />
+                        <Text style={styles.ligneDate}>
+                          {formatJour(point.date)}{!point.valide ? ' · en cours' : ''}{aRevoir ? ' · à revoir' : ''}
+                        </Text>
                         <Text style={styles.ligneMontant}>{point.valide ? fmtCourt(venteRetenue(point)) : '—'}</Text>
                         <MaterialCommunityIcons name="chevron-right" size={18} color={colors.textMuted} />
                       </TouchableOpacity>
-                    ))}
+                      )
+                    })}
                   </View>
                 </>
               )}
@@ -2052,9 +2089,12 @@ export default function VerificationScreen() {
                 const toutes = getToutesPhotos()
                 const manquantes = photosManquantesPoint(p || {})
                 const ecart = p?.ecart_caisse
-                const statut = p?.verifie
-                  ? puce('vert', `Vérifié par ${p.verifie_par || '—'}`)
-                  : p?.valide ? puce('orange', 'À vérifier') : puce('gris', 'En cours · pas encore validé')
+                const nLitiges = litigesParPoint[p?.id] || 0
+                const statut = p?.verifie && nLitiges
+                  ? puce('orange', `À revoir · ${texteLitigesNonDecides(nLitiges)}`)
+                  : p?.verifie
+                    ? puce('vert', `Vérifié par ${p.verifie_par || '—'}`)
+                    : p?.valide ? puce('orange', 'À vérifier') : puce('gris', 'En cours · pas encore validé')
                 return (
                   <View style={styles.ficheResume}>
                     <View style={{ flexDirection: 'row' }}>{statut}</View>
@@ -3730,7 +3770,10 @@ export default function VerificationScreen() {
                   <LitigesStockInitial
                     pointId={pointSelectionne?.id}
                     par={userNom || roleActif || 'Manager'}
-                    onDecide={() => chargerInventaire(pointSelectionne)}
+                    onDecide={() => {
+                      chargerInventaire(pointSelectionne)
+                      recompterLitiges(restoSelectionne?.id)
+                    }}
                   />
                 )}
 
