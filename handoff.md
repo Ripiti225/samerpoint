@@ -6,7 +6,7 @@
 
 ## Session 2026-11-29/30 (nuit, en autonomie) — Ruptures, salaires par travailleur, Administration
 
-**Codé, testé, poussé sur main, PAS publié, AUCUNE migration passée** (commits `a2319f8`, `604b216`, `d796089`, `3734ea3`).
+**PUBLIÉ le 30/11 (Vercel + EAS e776f36d), 4 migrations passées, rappels-administration déployée ; reste la tâche 8 h (supabase_rappels_administration_cron.sql)** (commits `a2319f8`, `604b216`, `d796089`, `3734ea3`).
 Décisions QCM : mémoire `chantier-nuit-2911`. Conceptions : `docs/superpowers/specs/2026-11-29-*.md`.
 
 1. ✅ **Ruptures de stock** : produit à 0 depuis plus de 48 h (et en stock dans les 30 jours avant) → bandeau accueil manager/RH + section en haut de Gestion du stock, bouton « Pas vendu ici ». SQL `supabase_ruptures_stock.sql`.
