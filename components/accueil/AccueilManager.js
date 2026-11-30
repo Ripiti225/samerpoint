@@ -26,6 +26,7 @@ import Survol from '../ui/Survol'
 import { SqueletteBandeau } from '../ui/Squelette'
 import RappelEvenements from '../evenements/RappelEvenements'
 import AlertesStockAccueil from '../evenements/AlertesStockAccueil'
+import BandeauRuptures from '../stock/BandeauRuptures'
 import { chargerContactsPeriode } from '../../lib/contactsPeriodeDb'
 import { evolutionsHierDetail, texteHier, totalParJour } from '../../lib/hierAccueil'
 import { etatPointHier, lignesCaissiersHier, texteDemandes } from '../../lib/accueilGerant'
@@ -307,6 +308,7 @@ export default function AccueilManager({ items, role, userId, restaurantId }) {
           : <BandeauPoints etat={etat} styles={styles} colors={colors} />)}
       <RappelEvenements role={role} restaurantId={restaurantId} userId={userId} styles={styles} colors={colors} />
       <AlertesStockAccueil role={role} restaurantId={restaurantId} styles={styles} colors={colors} />
+      <BandeauRuptures role={role} styles={styles} colors={colors} />
 
       {favoris.length > 0 && (
         <View style={styles.section}>

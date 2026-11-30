@@ -13,6 +13,8 @@ import {
   View,
 } from 'react-native'
 import { CalendrierPeriode } from '../components/ChampDate'
+import SectionRuptures from '../components/stock/SectionRuptures'
+import { useApp } from '../context/AppContext'
 import { useTheme } from '../context/ThemeContext'
 import { CATEGORIES_INVENTAIRE } from '../lib/constants'
 import { supabase } from '../lib/supabase'
@@ -59,6 +61,7 @@ function fmtDateCourt(iso) {
 export default function GestionStockScreen() {
   const { colors } = useTheme()
   const styles = useMemo(() => makeStyles(colors), [colors])
+  const { userId, userNom } = useApp() ?? {}
 
   const [restaurants, setRestaurants] = useState([])
   // Ouvert depuis la recherche globale : restaurant, jour et produit de l'inventaire.
@@ -237,6 +240,8 @@ export default function GestionStockScreen() {
         <View style={styles.loadingBox}><ActivityIndicator size="large" color="#534AB7" /></View>
       ) : (
         <ScrollView style={styles.body} showsVerticalScrollIndicator={false}>
+          <SectionRuptures restaurantId={restoFilter} restaurants={restaurants} ouvertParDefaut={params.ruptures === '1'}
+            ctx={{ userId: userId || null, userNom: userNom || null }} colors={colors} />
           {/* Totaux */}
           <View style={styles.totauxRow}>
             <View style={[styles.totalCard, { borderColor: '#A32D2D' }]}>
