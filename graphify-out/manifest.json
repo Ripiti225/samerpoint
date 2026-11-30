@@ -156,9 +156,9 @@
     "semantic_hash": ""
   },
   "app/equipe.js": {
-    "mtime": 1793974253.80301,
-    "seen": 1793974439.7790458,
-    "ast_hash": "929c8df4b3fe63b8785018ff8fd9ac91",
+    "mtime": 1796030259.0255296,
+    "seen": 1796030427.443178,
+    "ast_hash": "ca5f024d706a82d841d2dd6fd893dd88",
     "semantic_hash": ""
   },
   "app/fournisseurs.js": {
@@ -174,9 +174,9 @@
     "semantic_hash": ""
   },
   "app/gestion-stock.js": {
-    "mtime": 1792366295.7379181,
-    "seen": 1792366363.041966,
-    "ast_hash": "2bb3dbe6500231458e1c65b92b146c51",
+    "mtime": 1795996792.497098,
+    "seen": 1796030427.443181,
+    "ast_hash": "93b65a10ebd13d35a250d7ff898b8bff",
     "semantic_hash": ""
   },
   "app/index.js": {
@@ -198,9 +198,9 @@
     "semantic_hash": ""
   },
   "app/litiges.js": {
-    "mtime": 1795093998.7731683,
-    "seen": 1795094038.262848,
-    "ast_hash": "6f1eba46b86ec474c22ce9b9fa0ed019",
+    "mtime": 1795993141.7911658,
+    "seen": 1796030427.4431832,
+    "ast_hash": "b9a8012e499f60276f6ad2f7e18ed2b9",
     "semantic_hash": ""
   },
   "app/livraisons.js": {
@@ -234,9 +234,9 @@
     "semantic_hash": ""
   },
   "app/parametres.js": {
-    "mtime": 1795099319.9921982,
-    "seen": 1795099502.49555,
-    "ast_hash": "f2de55f1ad868d6fa20080e3f5230ffd",
+    "mtime": 1795997796.3705132,
+    "seen": 1796030427.4431858,
+    "ast_hash": "d2847d7f0a2f95ced142ba0da9cadca4",
     "semantic_hash": ""
   },
   "app/point-shift.js": {
@@ -606,9 +606,9 @@
     "semantic_hash": ""
   },
   "lib/menus.js": {
-    "mtime": 1795112796.168739,
-    "seen": 1795112906.7379131,
-    "ast_hash": "526ebafc1ef776b89d5b8da53813ba8f",
+    "mtime": 1795997796.3697436,
+    "seen": 1796030427.443392,
+    "ast_hash": "40e9d19b0ff807f6251e842c63738ca6",
     "semantic_hash": ""
   },
   "lib/networkStatus.js": {
@@ -660,9 +660,9 @@
     "semantic_hash": ""
   },
   "lib/photoQueue.js": {
-    "mtime": 1795919445.9284022,
-    "seen": 1795920094.769086,
-    "ast_hash": "a770a065296bcc42bd04ea69a1b4dd3a",
+    "mtime": 1795992335.0885332,
+    "seen": 1796030427.443418,
+    "ast_hash": "49436226ade4c844bbc259606f646cf1",
     "semantic_hash": ""
   },
   "lib/rapportHebdo.js": {
@@ -1716,15 +1716,15 @@
     "semantic_hash": ""
   },
   "lib/chargesMois.js": {
-    "mtime": 1793630916.537866,
-    "seen": 1793631095.896951,
-    "ast_hash": "954bb0f97ca4583412dc767ff385d230",
+    "mtime": 1796030219.9501908,
+    "seen": 1796030427.44331,
+    "ast_hash": "d28b8ea8530db4ca846a1a75905af7b5",
     "semantic_hash": ""
   },
   "lib/chargesMois.test.mjs": {
-    "mtime": 1793630940.9453144,
-    "seen": 1793631095.8969522,
-    "ast_hash": "2d5d17db0cb65331b8f015b13da320b0",
+    "mtime": 1796030224.2370427,
+    "seen": 1796030427.4433112,
+    "ast_hash": "ed8a40c74b0c4f6f03ac2ed8c8bedeaa",
     "semantic_hash": ""
   },
   "lib/navigation.js": {
@@ -1740,9 +1740,9 @@
     "semantic_hash": ""
   },
   "components/tresorerie/du.js": {
-    "mtime": 1793630993.3387692,
-    "seen": 1793631095.896872,
-    "ast_hash": "d66a1b75fb624f8e5fc5262f8cb4c48f",
+    "mtime": 1796030203.270022,
+    "seen": 1796030427.443261,
+    "ast_hash": "ac68c9249edc0c80d3e0b5abc482eae6",
     "semantic_hash": ""
   },
   "components/tresorerie/reglagesCharges.js": {
@@ -1944,9 +1944,9 @@
     "semantic_hash": ""
   },
   "lib/groupesAccueil.js": {
-    "mtime": 1795112796.1688914,
-    "seen": 1795112906.737893,
-    "ast_hash": "8a6157c1b3d6d410c7ed50fe2846043e",
+    "mtime": 1795997796.3705983,
+    "seen": 1796030427.443367,
+    "ast_hash": "4308938c11ce151409773a2f66d967ed",
     "semantic_hash": ""
   },
   "lib/groupesAccueil.test.mjs": {
@@ -1956,9 +1956,9 @@
     "semantic_hash": ""
   },
   "components/accueil/AccueilManager.js": {
-    "mtime": 1794064209.259851,
-    "seen": 1794064276.778472,
-    "ast_hash": "d9d14efc1b3061fba53ed75934a81efd",
+    "mtime": 1795996750.7351463,
+    "seen": 1796030427.4432142,
+    "ast_hash": "f9d5b0102b19e06779faef9468f9a115",
     "semantic_hash": ""
   },
   "components/ui/Survol.js": {
@@ -2220,9 +2220,9 @@
     "semantic_hash": ""
   },
   "lib/equipeDb.js": {
-    "mtime": 1793974253.8014865,
-    "seen": 1793974439.779339,
-    "ast_hash": "63e2021951805ca946cdb196f6140ee5",
+    "mtime": 1796030255.3521678,
+    "seen": 1796030427.4433532,
+    "ast_hash": "df156413fc5cfe70d4c1b9bb7ae0f9f3",
     "semantic_hash": ""
   },
   "lib/joursRepos.js": {
@@ -3822,9 +3822,9 @@
     "semantic_hash": ""
   },
   "app/salaires.js": {
-    "mtime": 1793483129.3189435,
-    "seen": 1793483184.603787,
-    "ast_hash": "4578b7de84ba50de88d90c9a897c8222",
+    "mtime": 1796030178.085594,
+    "seen": 1796030427.4431932,
+    "ast_hash": "b7de2e88ad0f823bc572b0028f5e0787",
     "semantic_hash": ""
   },
   "components/equipe/SectionPaie.js": {
@@ -3834,9 +3834,9 @@
     "semantic_hash": ""
   },
   "components/salaires/DetailEtat.js": {
-    "mtime": 1793487785.399094,
-    "seen": 1793588253.2517672,
-    "ast_hash": "d0519ff7d335180d93f10a4592b4885e",
+    "mtime": 1796030188.7472382,
+    "seen": 1796030427.443253,
+    "ast_hash": "431045b4723929784fd74d68a31d5e24",
     "semantic_hash": ""
   },
   "components/salaires/FeuilleEmployeurs.js": {
@@ -3846,9 +3846,9 @@
     "semantic_hash": ""
   },
   "components/salaires/FeuilleLigne.js": {
-    "mtime": 1793376171.640699,
-    "seen": 1793376300.289807,
-    "ast_hash": "d9308cea00738d10f81a0ea844afb9d8",
+    "mtime": 1796030188.747496,
+    "seen": 1796030427.443255,
+    "ast_hash": "184fd06aee2bc711b64c864445a4dc7b",
     "semantic_hash": ""
   },
   "lib/bulletin.js": {
@@ -3888,9 +3888,9 @@
     "semantic_hash": ""
   },
   "lib/paieDb.js": {
-    "mtime": 1794721581.252053,
-    "seen": 1794721655.7403781,
-    "ast_hash": "c23c5754efce69e69f5aa9a5ed2550b8",
+    "mtime": 1796030240.1226685,
+    "seen": 1796030427.4434109,
+    "ast_hash": "d8998cce436b8cdcf83b9666cef20231",
     "semantic_hash": ""
   },
   "lib/pdfBulletin.js": {
@@ -4146,9 +4146,9 @@
     "semantic_hash": ""
   },
   "app/evenements.js": {
-    "mtime": 1794073302.400655,
-    "seen": 1794477205.163177,
-    "ast_hash": "2055c08bf62a3a2fbf39d1a57cbfa744",
+    "mtime": 1795997820.0039637,
+    "seen": 1796030427.443179,
+    "ast_hash": "10d26d1c948a9f6b879fc1588a72514a",
     "semantic_hash": ""
   },
   "components/evenements/FeuilleEvenement.js": {
@@ -4170,9 +4170,9 @@
     "semantic_hash": ""
   },
   "lib/evenements.js": {
-    "mtime": 1794063202.0498276,
-    "seen": 1794063824.001162,
-    "ast_hash": "23009cf23e4f231c181e1eb85302b129",
+    "mtime": 1795997820.0037868,
+    "seen": 1796030427.4433558,
+    "ast_hash": "acb83f28e5674b905e3f2842780e3829",
     "semantic_hash": ""
   },
   "lib/evenements.test.mjs": {
@@ -4182,9 +4182,9 @@
     "semantic_hash": ""
   },
   "lib/evenementsDb.js": {
-    "mtime": 1794073276.2540023,
-    "seen": 1794477205.163506,
-    "ast_hash": "cd6361c42fb8d2ceade5d1a4f3c21792",
+    "mtime": 1795997828.2732766,
+    "seen": 1796030427.443357,
+    "ast_hash": "59c9c44e0062d164384dbf5e927a2874",
     "semantic_hash": ""
   },
   "lib/litigeSurplus.js": {
@@ -4302,21 +4302,21 @@
     "semantic_hash": ""
   },
   "components/evenements/LigneDate.js": {
-    "mtime": 1794073302.4009821,
-    "seen": 1794477205.163295,
-    "ast_hash": "24a73a9cb70bce1efd39c07072003a4e",
+    "mtime": 1795997820.0041854,
+    "seen": 1796030427.443243,
+    "ast_hash": "12701419d3408a652f561c02b1055bd1",
     "semantic_hash": ""
   },
   "lib/calendrierDates.js": {
-    "mtime": 1794073261.2879465,
-    "seen": 1794477205.163409,
-    "ast_hash": "cec89ecc011cd21f29c76e6a6c1eed47",
+    "mtime": 1795997820.0032637,
+    "seen": 1796030427.443306,
+    "ast_hash": "443a810c665a7a77cb7a2df9f1388ecb",
     "semantic_hash": ""
   },
   "lib/calendrierDates.test.mjs": {
-    "mtime": 1794073247.0827641,
-    "seen": 1794477205.163411,
-    "ast_hash": "23d318c7c871a0101bf5461f013e88a2",
+    "mtime": 1796029926.7886636,
+    "seen": 1796030427.443307,
+    "ast_hash": "b370d0c4c7f5cb844db7603ed160b31e",
     "semantic_hash": ""
   },
   "docs/superpowers/plans/2026-11-07-calendrier-dates.md": {
@@ -4641,6 +4641,210 @@
     "mtime": 1795919445.9333181,
     "seen": 1795920094.76929,
     "ast_hash": "474c15fe7be72077d83f6c3714b2d031",
+    "semantic_hash": ""
+  },
+  "app/administration.js": {
+    "mtime": 1796030291.8261428,
+    "seen": 1796030427.443161,
+    "ast_hash": "4ec0718c64be76784d66cb998f74655c",
+    "semantic_hash": ""
+  },
+  "components/administration/FeuilleDossier.js": {
+    "mtime": 1795997664.6020842,
+    "seen": 1796030427.4432151,
+    "ast_hash": "cb4b94d1461eecffd01039bac91583f4",
+    "semantic_hash": ""
+  },
+  "components/administration/Fichiers.js": {
+    "mtime": 1795997642.9334834,
+    "seen": 1796030427.4432158,
+    "ast_hash": "7aca49dcc3a6a290d71956208fd940a6",
+    "semantic_hash": ""
+  },
+  "components/administration/OngletAVenir.js": {
+    "mtime": 1795997782.9550848,
+    "seen": 1796030427.4432168,
+    "ast_hash": "9ae801c6df65e2c8efb4c9216fb9db5b",
+    "semantic_hash": ""
+  },
+  "components/administration/OngletContacts.js": {
+    "mtime": 1795997714.3433332,
+    "seen": 1796030427.4432168,
+    "ast_hash": "9558113066076214de7c1a156fd97599",
+    "semantic_hash": ""
+  },
+  "components/administration/OngletDeclarations.js": {
+    "mtime": 1795997751.907506,
+    "seen": 1796030427.443218,
+    "ast_hash": "2403c2318ce7857cd590b7ec09bad972",
+    "semantic_hash": ""
+  },
+  "components/administration/OngletDossiers.js": {
+    "mtime": 1795997714.3119938,
+    "seen": 1796030427.443218,
+    "ast_hash": "76d93c41307e87111b2d0ec8f641f124",
+    "semantic_hash": ""
+  },
+  "components/administration/OngletSalaries.js": {
+    "mtime": 1796030298.6573708,
+    "seen": 1796030427.443219,
+    "ast_hash": "37fca1a51e9b4dfe177017ad1e01679b",
+    "semantic_hash": ""
+  },
+  "components/administration/OngletSocietes.js": {
+    "mtime": 1795997714.3309846,
+    "seen": 1796030427.443219,
+    "ast_hash": "3d26d96d4a52ea9bb8d7a0eb34912de1",
+    "semantic_hash": ""
+  },
+  "components/stock/BandeauRuptures.js": {
+    "mtime": 1795996750.6258545,
+    "seen": 1796030427.443255,
+    "ast_hash": "779cabe7e04a59f0a2f9013b0daa8e26",
+    "semantic_hash": ""
+  },
+  "components/stock/SectionRuptures.js": {
+    "mtime": 1795996800.003384,
+    "seen": 1796030427.4432561,
+    "ast_hash": "25d59d9776bf95924794d35bb84e05e4",
+    "semantic_hash": ""
+  },
+  "components/tresorerie/salairesTravailleurs.js": {
+    "mtime": 1796030207.024571,
+    "seen": 1796030427.443264,
+    "ast_hash": "66aa3ebdceb74b9bcc2acceb48c18142",
+    "semantic_hash": ""
+  },
+  "lib/administration.js": {
+    "mtime": 1795997579.1448622,
+    "seen": 1796030427.443282,
+    "ast_hash": "03e457ec497543d25c81482df87915fa",
+    "semantic_hash": ""
+  },
+  "lib/administration.test.mjs": {
+    "mtime": 1795997579.145007,
+    "seen": 1796030427.443282,
+    "ast_hash": "ef7d94105379042fdd4d33c4a4f373aa",
+    "semantic_hash": ""
+  },
+  "lib/administrationDb.js": {
+    "mtime": 1796030291.8077905,
+    "seen": 1796030427.4432828,
+    "ast_hash": "3c60199f476d3485214d47db8512c0e4",
+    "semantic_hash": ""
+  },
+  "lib/paieAdministration.js": {
+    "mtime": 1796030120.2432733,
+    "seen": 1796030427.44341,
+    "ast_hash": "a508c1caf6b0fc144f10ce511ad161db",
+    "semantic_hash": ""
+  },
+  "lib/paieAdministration.test.mjs": {
+    "mtime": 1796030120.2759926,
+    "seen": 1796030427.44341,
+    "ast_hash": "979d611ec196e65568a772f17a4cc2ca",
+    "semantic_hash": ""
+  },
+  "lib/rupturesStock.js": {
+    "mtime": 1795996723.2983003,
+    "seen": 1796030427.443439,
+    "ast_hash": "b10f48bf15773ce2d865e9707c66a5be",
+    "semantic_hash": ""
+  },
+  "lib/rupturesStock.test.mjs": {
+    "mtime": 1795996723.3190534,
+    "seen": 1796030427.4434402,
+    "ast_hash": "0a27ced539751e4594b4cbbc282a7c2e",
+    "semantic_hash": ""
+  },
+  "lib/rupturesStockDb.js": {
+    "mtime": 1795996737.7092474,
+    "seen": 1796030427.4434402,
+    "ast_hash": "5e48e43b3c6d91a5778f0a8fc416ce4c",
+    "semantic_hash": ""
+  },
+  "lib/salairesTravailleurs.js": {
+    "mtime": 1795997065.2352633,
+    "seen": 1796030427.443441,
+    "ast_hash": "a3432f85b0396208dd83959c0a19b0bd",
+    "semantic_hash": ""
+  },
+  "lib/salairesTravailleurs.test.mjs": {
+    "mtime": 1795997057.3350923,
+    "seen": 1796030427.443441,
+    "ast_hash": "d7f68fbd63a29ebb3c6755c0fbeb9a7d",
+    "semantic_hash": ""
+  },
+  "lib/salairesTravailleursDb.js": {
+    "mtime": 1796030199.0599775,
+    "seen": 1796030427.4434419,
+    "ast_hash": "c07a86547b5dc704c3f6d7e2041e5fdb",
+    "semantic_hash": ""
+  },
+  "supabase/functions/rappels-administration/index.ts": {
+    "mtime": 1796029946.804847,
+    "seen": 1796030427.4434812,
+    "ast_hash": "0a4c051a35b5e95fb0701d169c0c7e8a",
+    "semantic_hash": ""
+  },
+  "supabase_administration.sql": {
+    "mtime": 1795997468.8920135,
+    "seen": 1796030427.4434829,
+    "ast_hash": "b79be6150485ec9946d650edaed21eb8",
+    "semantic_hash": ""
+  },
+  "supabase_litiges_commentaire.sql": {
+    "mtime": 1795993141.7915635,
+    "seen": 1796030427.4435148,
+    "ast_hash": "c29c194fa4f287c2adcaf1be83fd7c70",
+    "semantic_hash": ""
+  },
+  "supabase_rappels_administration_cron.sql": {
+    "mtime": 1796029951.7741137,
+    "seen": 1796030427.443528,
+    "ast_hash": "e6def60919ed44d0a61cf2d3f1945bd0",
+    "semantic_hash": ""
+  },
+  "supabase_ruptures_stock.sql": {
+    "mtime": 1795996684.8293447,
+    "seen": 1796030427.443533,
+    "ast_hash": "6287213036878f61df99b462eb6e3246",
+    "semantic_hash": ""
+  },
+  "supabase_salaires_par_travailleur.sql": {
+    "mtime": 1795996996.5191422,
+    "seen": 1796030427.4435341,
+    "ast_hash": "dd467a045ccc89f61163fe1c5ee9d812",
+    "semantic_hash": ""
+  },
+  "supabase_salaries_administration.sql": {
+    "mtime": 1796030120.1858137,
+    "seen": 1796030427.4435341,
+    "ast_hash": "035ca4d7b03119a79f87402e9c77c1cf",
+    "semantic_hash": ""
+  },
+  "docs/superpowers/specs/2026-11-29-administration-design.md": {
+    "mtime": 1796029980.1350174,
+    "seen": 1796030427.4436018,
+    "ast_hash": "205698047f9720a17b41f65250f26b72",
+    "semantic_hash": ""
+  },
+  "docs/superpowers/specs/2026-11-29-ruptures-stock-design.md": {
+    "mtime": 1795996833.0707176,
+    "seen": 1796030427.443603,
+    "ast_hash": "48d9aff8cdd0214527db255669ed2dea",
+    "semantic_hash": ""
+  },
+  "docs/superpowers/specs/2026-11-29-salaires-par-travailleur-design.md": {
+    "mtime": 1795997250.7973409,
+    "seen": 1796030427.443603,
+    "ast_hash": "89005b4aa314a48b9129af1f35c6555c",
+    "semantic_hash": ""
+  },
+  "docs/superpowers/specs/2026-11-29-salaries-administration-design.md": {
+    "mtime": 1796030323.917474,
+    "seen": 1796030427.443604,
+    "ast_hash": "7c26c4210addfb8f4821f784313bce1a",
     "semantic_hash": ""
   }
 }

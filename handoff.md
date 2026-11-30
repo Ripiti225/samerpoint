@@ -4,6 +4,21 @@
 
 ---
 
+## Session 2026-11-29/30 (nuit, en autonomie) — Ruptures, salaires par travailleur, Administration
+
+**Codé, testé, poussé sur main, PAS publié, AUCUNE migration passée** (commits `a2319f8`, `604b216`, `d796089`, `3734ea3`).
+Décisions QCM : mémoire `chantier-nuit-2911`. Conceptions : `docs/superpowers/specs/2026-11-29-*.md`.
+
+1. ✅ **Ruptures de stock** : produit à 0 depuis plus de 48 h (et en stock dans les 30 jours avant) → bandeau accueil manager/RH + section en haut de Gestion du stock, bouton « Pas vendu ici ». SQL `supabase_ruptures_stock.sql`.
+2. ✅ **Salaires par travailleur** (Trésorerie → À payer → Salaires → fiche du restaurant) : détail par personne (auto depuis l'état validé, sinon saisi, pré-rempli avec le mois précédent), cocher qui on paie, montant modifiable, les autres en attente, répartition de l'argent déjà versé. SQL `supabase_salaires_par_travailleur.sql`.
+3. ✅ **Espace Administration** (manager seul) : sociétés, déclarations pré-remplies CI (à confirmer comptable), documents, contrats, partenaires, véhicules, contrôles, groupe, contacts, salariés ; calendrier Événements + notifications. SQL `supabase_administration.sql` ; fonction `rappels-administration` à déployer puis `supabase_rappels_administration_cron.sql`.
+4. ✅ **Salariés de l'administration** : travailleurs sans restaurant, mois entier moins absences, employeur par personne, carte « Administration » dans Salaires du mois (manager), dû sans restaurant = résultat du groupe seulement. SQL `supabase_salaries_administration.sql` (après le 3).
+5. 🐞 Corrigé au passage : la validation d'un état de salaire créait le dû Trésorerie sans date limite (jamais compté dans le résultat).
+
+**Ordre de mise en service** : passer les 4 SQL (ruptures, salaires_par_travailleur, administration, salaries_administration) → je contrôle → test à l'écran → publication Vercel + EAS → `npx supabase functions deploy rappels-administration --project-ref wlwotzxnzowbkbfcpnyi` → `supabase_rappels_administration_cron.sql`.
+
+---
+
 ## Session 2026-10-30 — États de salaire et bulletins de paie (remplace Sage)
 
 **Codé et poussé sur main, PAS publié** (commits `f9fb154` → `bc3e838`).
