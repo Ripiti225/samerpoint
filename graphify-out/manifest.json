@@ -1,8 +1,8 @@
 {
   ".claude/settings.json": {
-    "mtime": 1794721396.956595,
-    "seen": 1794721655.7399418,
-    "ast_hash": "660f130b48dcd4c81c97863626af8449",
+    "mtime": 1796037617.7536154,
+    "seen": 1796039938.38548,
+    "ast_hash": "f0ed55cd51759898fa2e92e72b94395a",
     "semantic_hash": ""
   },
   ".vscode/extensions.json": {
@@ -156,9 +156,9 @@
     "semantic_hash": ""
   },
   "app/equipe.js": {
-    "mtime": 1796030259.0255296,
-    "seen": 1796030427.443178,
-    "ast_hash": "ca5f024d706a82d841d2dd6fd893dd88",
+    "mtime": 1796037278.750007,
+    "seen": 1796039938.38555,
+    "ast_hash": "1e204eaf0503f16ee74cce0c6e4ae52c",
     "semantic_hash": ""
   },
   "app/fournisseurs.js": {
@@ -1080,9 +1080,9 @@
     "semantic_hash": ""
   },
   "handoff.md": {
-    "mtime": 1793486842.0877306,
-    "seen": 1793588253.2523499,
-    "ast_hash": "c61fcaef4b4be16d0ba21e367035ed52",
+    "mtime": 1796032555.136504,
+    "seen": 1796039938.386397,
+    "ast_hash": "f01741081efd95d883b4cf1476267569",
     "semantic_hash": ""
   },
   "securite-plan-edge-functions.md": {
@@ -2220,9 +2220,9 @@
     "semantic_hash": ""
   },
   "lib/equipeDb.js": {
-    "mtime": 1796030255.3521678,
-    "seen": 1796030427.4433532,
-    "ast_hash": "df156413fc5cfe70d4c1b9bb7ae0f9f3",
+    "mtime": 1796037278.7502847,
+    "seen": 1796039938.3859,
+    "ast_hash": "e4521d0e173eb795373b473baa75ba0a",
     "semantic_hash": ""
   },
   "lib/joursRepos.js": {
@@ -3162,15 +3162,15 @@
     "semantic_hash": ""
   },
   "lib/pdfContrat.js": {
-    "mtime": 1791993257.6876037,
-    "seen": 1791994155.455363,
-    "ast_hash": "33b99e3b40b315841e900b4ddc376c35",
+    "mtime": 1796039911.7253442,
+    "seen": 1796039938.386017,
+    "ast_hash": "44f9c3224254eafc66c6c284cefb419d",
     "semantic_hash": ""
   },
   "lib/pdfContrat.test.mjs": {
-    "mtime": 1791993302.1043985,
-    "seen": 1791994155.455363,
-    "ast_hash": "7f1d2a805aa2b698c0e4889d2df10191",
+    "mtime": 1796039911.7345893,
+    "seen": 1796039938.386018,
+    "ast_hash": "5fff7c761df5b3e15812d42c0c19d26a",
     "semantic_hash": ""
   },
   "lib/recrutement.js": {
@@ -3888,9 +3888,9 @@
     "semantic_hash": ""
   },
   "lib/paieDb.js": {
-    "mtime": 1796030240.1226685,
-    "seen": 1796030427.4434109,
-    "ast_hash": "d8998cce436b8cdcf83b9666cef20231",
+    "mtime": 1796030633.9647136,
+    "seen": 1796039938.386009,
+    "ast_hash": "bee64bf656a055494c0511586980c9e5",
     "semantic_hash": ""
   },
   "lib/pdfBulletin.js": {
@@ -4818,9 +4818,9 @@
     "semantic_hash": ""
   },
   "supabase_salaries_administration.sql": {
-    "mtime": 1796030120.1858137,
-    "seen": 1796030427.4435341,
-    "ast_hash": "035ca4d7b03119a79f87402e9c77c1cf",
+    "mtime": 1796030633.9644098,
+    "seen": 1796039938.386252,
+    "ast_hash": "a80faf3d2c7b1001d87317c771ea1fcd",
     "semantic_hash": ""
   },
   "docs/superpowers/specs/2026-11-29-administration-design.md": {
@@ -4842,9 +4842,9 @@
     "semantic_hash": ""
   },
   "docs/superpowers/specs/2026-11-29-salaries-administration-design.md": {
-    "mtime": 1796030323.917474,
-    "seen": 1796030427.443604,
-    "ast_hash": "7c26c4210addfb8f4821f784313bce1a",
+    "mtime": 1796037278.7507052,
+    "seen": 1796039938.386389,
+    "ast_hash": "d76de8ae1ca5c34de7265086a6cf4d40",
     "semantic_hash": ""
   }
 }
