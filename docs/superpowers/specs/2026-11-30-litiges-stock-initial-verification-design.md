@@ -132,8 +132,11 @@ par `pos_correction_id`).
 
 - `lib/litigesStockInitial.test.mjs` (node:test) : libellé selon
   statut / statut_pos ; regroupement des litiges en attente par point (pastille
-  « À revoir ») ; texte de l'avertissement singulier / pluriel ; texte de la
-  notification.
+  « À revoir ») ; texte de l'avertissement singulier / pluriel. Le texte de la
+  notification est construit en SQL et contrôlé par le test SQL ci-dessous.
+- Push : notification dans l'app + Web Push (`send-web-push`) + Expo push
+  (jetons `admin_push_tokens` des manager/directeur actifs), comme
+  `alertes-stock`.
 - SQL vérifié sur la vraie base dans une transaction annulée : correction
   `A_VALIDER` sur un point vérifié → une notification ; `SANS_LITIGE` → aucune ;
   rejeu de la même correction → pas de doublon.
