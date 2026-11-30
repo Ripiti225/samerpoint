@@ -4,6 +4,18 @@
 
 ---
 
+## Session 2026-11-30 — Litiges de stock initial d'un jour sur l'autre (Vérification)
+
+**Codé et poussé, PAS publié ; SQL `supabase_litiges_stock_initial_liste.sql` à passer PAR L'UTILISATEUR** (commits `200890e` → `cf9f6f8`).
+Conception : `docs/superpowers/specs/2026-11-30-litiges-stock-initial-verification-design.md` · plan : `docs/superpowers/plans/2026-11-30-litiges-stock-initial-verification.md`.
+
+- Cas KMS 28/11 (boisson 1000 F, 46 → 44) = **sans litige** : attendu 44, la caissière du soir avait noté 46 (+2). Règle validée : cas A (le soir avait noté trop) = rien à retenir ; cas B (il manque par rapport au chiffre du soir) = litige à décider.
+- Vérification : liste « Litiges de stock initial à décider » en tête (tous jours), pastille « À revoir » sur un point vérifié qui en porte un, avertissement avant « Confirmer la vérification », libellés justes (`lib/litigesStockInitial.js`, `components/CarteLitigeStock.js`, `components/ListeLitigesStockADecider.js`).
+- SQL : `litiges_stock_initial_a_decider`, `statut_pos` dans la fonction par point, notification app + Web Push + Expo depuis `transmettre_correction_stock_initial` quand le point est déjà vérifié. Test en transaction annulée refusé (non exécuté) : à contrôler après passage (dernière ligne du script = Boisson 1000f · appliquee · SANS_LITIGE).
+- `app/verification.js` garde des modifications de galerie photo NON commitées (hors chantier).
+
+---
+
 ## Session 2026-11-29/30 (nuit, en autonomie) — Ruptures, salaires par travailleur, Administration
 
 **PUBLIÉ le 30/11 (Vercel + EAS e776f36d), 4 migrations passées, rappels-administration déployée ; reste la tâche 8 h (supabase_rappels_administration_cron.sql)** (commits `a2319f8`, `604b216`, `d796089`, `3734ea3`).
