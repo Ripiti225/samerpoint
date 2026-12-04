@@ -49,10 +49,9 @@ Le serveur la double par des contraintes CHECK (section 3).
 - Mise à jour de la demande : statut `reponse_recuperee` (inchangé) + champs de la sanction + photo.
 - **Carte** (`components/demandes/Cartes.js`, commune gérant / direction) : ligne
   « ⚖️ Sanction : Mise à pied du 05/12 au 07/12 (3 j) » (libellé par `libelleSanction()`), et la vignette de la
-  photo (toucher = plein écran avec la visionneuse existante).
-- **Gérant prévenu** : `creerNotification` (type `explication_sanction`, cible = `cree_par_id`) + push
-  (`envoyerNotifExplicationStatut` étendu au statut `sanction`, titre « ⚖️ Sanction décidée »). Si la demande vient
-  de la direction elle-même ou du vérificateur, la notification part aux gérants du restaurant.
+  photo (toucher = ouverture comme le fichier déposé par le gérant, `voirFichier`).
+- **Gérants du restaurant prévenus** : `creerNotification` (type `explication_sanction`, `cible_role: ['gerant']`,
+  `restaurant_id`, Web Push compris) + push de l'app installée (`envoyerNotifSanction`, titre « ⚖️ Sanction décidée »).
 - **Journal** : `journaliser({ action: 'explication_sanction', details: '<nom> — <libellé>' })`.
 - **Bouton « 📄 Lettre de sanction »** sur la carte, côté direction ET côté gérant, sauf pour `aucune`.
 
@@ -109,7 +108,8 @@ AAAA-MM-JJ de mise à pied comprises dans le mois (une mise à pied à cheval su
     oubli du gérant).
   - Ils ne peuvent pas être « justifiés » par la RH et comptent dans `absences_non_justifiees`, donc le
     bulletin les retire (`calculerBulletin`, inchangé).
-  - Nouveau champ `jours_mise_a_pied` sur la ligne, affiché « dont N j de mise à pied ».
+  - Nouveau champ `jours_mise_a_pied` sur la ligne (colonne ajoutée à `lignes_etat_salaire` par la même
+    migration, défaut 0), affiché « dont N j de mise à pied ».
   - Ce que le gérant a déjà payé ces jours-là reste dans « déjà versé » et sort en « trop versé ».
 - **Administration** (`ligneAdministration`) : les jours de mise à pied s'ajoutent aux absences retenues
   (sans les dupliquer avec une saisie RH du même jour).
