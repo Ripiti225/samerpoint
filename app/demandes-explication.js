@@ -9,9 +9,10 @@ import { useApp } from '../context/AppContext'
 import { uploadFichier } from '../lib/api'
 import { COULEURS_ETAPES, ETAPES_EXPLICATION, VIOLET, compterExplications, filtrerExplications, visiblePourGerant } from '../lib/demandes'
 import { journaliser } from '../lib/journal'
+import { lettreSanctionPossible } from '../lib/lettreSanction'
 import { creerNotification } from '../lib/notificationsInterne'
 import { envoyerNotifExplicationNouvelle } from '../lib/notifications'
-import { genererPdfExplication } from '../lib/pdfDocuments'
+import { genererPdfExplication, genererPdfSanction } from '../lib/pdfDocuments'
 import { supabase } from '../lib/supabase'
 import { useFocusRecherche } from '../lib/useFocusRecherche'
 
@@ -114,6 +115,10 @@ export default function DemandesExplicationScreen() {
     }
   }
 
+  async function imprimerSanction(d) {
+    try { await genererPdfSanction({ demande: d, restaurantNom }) } catch (_e) { Alert.alert('Erreur', 'Impossible de générer la lettre') }
+  }
+
   async function uploaderReponse(d, mode) {
     if (uploadingId) return
     let uri = null
@@ -195,12 +200,16 @@ export default function DemandesExplicationScreen() {
             ) : visibles.map(d => {
               const peutPdf = ['acceptee', 'envoyee', 'relancee', 'reponse_recuperee'].includes(d.statut)
               const peutDeposer = !d.reponse_fichier_url && ['envoyee', 'relancee'].includes(d.statut)
+              const peutLettre = lettreSanctionPossible(d)
               return (
               <CarteExplication key={d.id} d={d} styles={styles} focus={focus} onVoirReponse={voirFichier} libelleReponse="Réponse déposée — voir">
-                {peutPdf || peutDeposer ? (
+                {peutPdf || peutDeposer || peutLettre ? (
                   <View style={styles.actions}>
                     {peutPdf && (
                       <Bouton label="📄 Télécharger la demande" variante="contour" couleur={accent} flex styles={styles} onPress={() => imprimerPdf(d)} />
+                    )}
+                    {peutLettre && (
+                      <Bouton label="📄 Lettre de sanction" variante="plein" couleur="#7A1E1E" flex styles={styles} onPress={() => imprimerSanction(d)} />
                     )}
                     {/* Réponse du travailleur : déposée par le gérant */}
                     {peutDeposer && (

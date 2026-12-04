@@ -1,8 +1,10 @@
 // Cartes d'une demande et d'une demande d'explication, communes aux écrans
 // gérant et direction/RH. Les actions propres à chaque écran passent en `children`.
-import { Text, TouchableOpacity, View } from 'react-native'
+import { Image, Text, TouchableOpacity, View } from 'react-native'
 import { TYPES_DEMANDE } from '../../lib/constants'
 import { STATUTS_DEMANDE, STATUTS_EXPLICATION, enRetard, fmtDate, fmtMontant } from '../../lib/demandes'
+import { miniature } from '../../lib/miniature'
+import { libelleSanction } from '../../lib/sanctions'
 import { Info, Pastille, teinte } from '../ui/EcranModerne'
 
 // `focus` (facultatif) : useFocusRecherche() de l'écran, pour encadrer la carte
@@ -71,6 +73,17 @@ export function CarteExplication({ d, restoNom, styles, onVoirReponse, libelleRe
           <Info icone="✅" styles={styles} couleur="#3B8D2F">
             Réponse récupérée le {fmtDate(d.reponse_recuperee_at)}{d.reponse_note ? ` — ${d.reponse_note}` : ''}
           </Info>
+        ) : null}
+        {libelleSanction(d) ? (
+          <Info icone="⚖️" styles={styles} couleur={d.sanction === 'aucune' ? '#3B8D2F' : '#7A1E1E'} gras>
+            Sanction : {libelleSanction(d)}{d.sanction_par_nom ? ` · par ${d.sanction_par_nom}` : ''}
+          </Info>
+        ) : null}
+        {d.reponse_photo_url ? (
+          <TouchableOpacity onPress={() => onVoirReponse(d.reponse_photo_url)} style={{ flexDirection: 'row', alignItems: 'center', gap: 10, marginTop: 6 }}>
+            <Image source={{ uri: miniature(d.reponse_photo_url, 56) }} style={{ width: 56, height: 56, borderRadius: 8 }} />
+            <Text style={[styles.boutonTxt, { color: '#3B8D2F' }]}>🖼️ Photo de la réponse — voir</Text>
+          </TouchableOpacity>
         ) : null}
         {d.statut === 'refusee' ? (
           <View style={styles.refus}>
