@@ -4,6 +4,16 @@
 
 ---
 
+## Session 2026-12-04 — Sanction à la réponse récupérée (branche feat/explication-sanction)
+
+- Spéc : `docs/superpowers/specs/2026-12-04-explication-sanction-design.md` · plan : `docs/superpowers/plans/2026-12-04-explication-sanction.md`.
+- « Réponse récupérée » (direction/RH) : note + photo facultatives, sanction obligatoire (aucune, avertissement, blâme, mise à pied 1–8 j, licenciement, autre) — `components/demandes/FeuilleReponse.js`, logique `lib/sanctions.js`.
+- Mise à pied retenue sur la paie : `ligneEtat` / `ligneAdministration` reçoivent un Set de jours (chargé par `preparerEtat`), colonne `lignes_etat_salaire.jours_mise_a_pied` ; avertissement (non bloquant) dans Présences.
+- Lettre de sanction PDF (`lib/lettreSanction.js` + `genererPdfSanction`, gabarit commun avec la demande d'explication). Le modèle de licenciement est à faire relire par un juriste.
+- Gérants du restaurant prévenus (notification + push) ; sanction et photo sur la carte des deux côtés.
+- **Migration `supabase_explication_sanction.sql` À PASSER avant publication** : sans elle, la préparation des états de salaire échoue (lecture des mises à pied). Rien publié.
+- Dossier de travail séparé : `/Users/macbookpro/samtrackly-sanction` (le dossier principal est sur `securite/stats-pos-serveur`).
+
 ## Session 2026-11-30 — Litiges de stock initial d'un jour sur l'autre (Vérification)
 
 **Codé et poussé, PAS publié ; SQL `supabase_litiges_stock_initial_liste.sql` à passer PAR L'UTILISATEUR** (commits `200890e` → `cf9f6f8`).

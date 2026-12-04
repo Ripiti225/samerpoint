@@ -20,6 +20,7 @@ import { useApp } from '../context/AppContext'
 import { useTheme } from '../context/ThemeContext'
 import { saveOnePresence } from '../lib/api'
 import { miniature } from '../lib/miniature'
+import { fmtJourMois, miseAPiedDuJour } from '../lib/sanctions'
 import { supabase } from '../lib/supabase'
 import { useFocusRecherche } from '../lib/useFocusRecherche'
 
@@ -54,6 +55,7 @@ export default function PresencesScreen() {
   const [loading, setLoading] = useState(true)
   const [selectedId, setSelectedId] = useState(null)
   const [autoStatuts, setAutoStatuts] = useState({}) // { travailleur_id: { statut, motif } } — depuis demandes validées
+  const [misesAPied, setMisesAPied] = useState([]) // mises à pied en cours à la date du point
 
   // Travailleurs dont la présence a été sauvegardée dans cette session (ce shift)
   // Évite que les présences chargées depuis la DB (shifts précédents) polluent paiesJour
@@ -110,7 +112,18 @@ export default function PresencesScreen() {
       .lte('date_debut', dateRef)
       .gte('date_fin', dateRef)
 
-    const [{ data: travData }, { data: presData }, { data: demandesData }] = await Promise.all([travQuery, presQuery, demandesQuery])
+    // Mise à pied (sanction) : avertissement seulement, le pointage reste possible.
+    const misesQuery = supabase
+      .from('demandes_explication')
+      .select('travailleur_id, sanction, mise_a_pied_debut, mise_a_pied_fin')
+      .eq('restaurant_id', restaurantId)
+      .eq('sanction', 'mise_a_pied')
+      .lte('mise_a_pied_debut', dateRef)
+      .gte('mise_a_pied_fin', dateRef)
+
+    const [{ data: travData }, { data: presData }, { data: demandesData }, { data: misesData }] =
+      await Promise.all([travQuery, presQuery, demandesQuery, misesQuery])
+    setMisesAPied(misesData || [])
 
     setTravailleurs(travData || [])
 
@@ -347,6 +360,7 @@ export default function PresencesScreen() {
             const pres = presences[t.id]
             const statut = pres?.statut || null
             const autoStatut = autoStatuts[t.id]
+            const miseAPied = miseAPiedDuJour(misesAPied, t.id, dateJour || new Date().toISOString().split('T')[0])
             const effectifStatut = autoStatut?.statut || statut
             const isSelected = selectedId === t.id
             const couleurStatut = effectifStatut ? getStatutColor(effectifStatut) : null
@@ -360,6 +374,13 @@ export default function PresencesScreen() {
                 {autoStatut && (
                   <View style={styles.autoStatutBanner}>
                     <Text style={styles.autoStatutTxt}>{autoStatut.motif}</Text>
+                  </View>
+                )}
+                {miseAPied && (
+                  <View style={[styles.autoStatutBanner, { backgroundColor: '#FDECEA' }]}>
+                    <Text style={[styles.autoStatutTxt, { color: '#7A1E1E' }]}>
+                      🚫 Mise à pied jusqu&apos;au {fmtJourMois(miseAPied.mise_a_pied_fin)} — ce jour ne sera pas payé
+                    </Text>
                   </View>
                 )}
                 <TouchableOpacity
