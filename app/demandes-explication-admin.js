@@ -2,6 +2,7 @@ import { router, useLocalSearchParams } from 'expo-router'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { ActivityIndicator, Alert, Linking, Platform, SafeAreaView, ScrollView, Text, TouchableOpacity, View } from 'react-native'
 import { CarteExplication } from '../components/demandes/Cartes'
+import FeuilleReponse from '../components/demandes/FeuilleReponse'
 import { Bouton, Champ, Compteurs, EnTete, Feuille, Libelle, Puces, Recherche, Vide, teinte, useDemandesStyles } from '../components/ui/EcranModerne'
 import { useApp } from '../context/AppContext'
 import {
@@ -9,9 +10,11 @@ import {
   filtrerExplications, regrouperPropositions,
 } from '../lib/demandes'
 import { journaliser } from '../lib/journal'
+import { lettreSanctionPossible } from '../lib/lettreSanction'
 import { creerNotification } from '../lib/notificationsInterne'
-import { envoyerNotifExplicationStatut } from '../lib/notifications'
-import { genererPdfExplication } from '../lib/pdfDocuments'
+import { envoyerNotifExplicationStatut, envoyerNotifSanction } from '../lib/notifications'
+import { genererPdfExplication, genererPdfSanction } from '../lib/pdfDocuments'
+import { champsSanction, libelleSanction, verifierSanction } from '../lib/sanctions'
 import { supabase } from '../lib/supabase'
 import { useFocusRecherche } from '../lib/useFocusRecherche'
 
@@ -49,7 +52,6 @@ export default function DemandesExplicationAdminScreen() {
   const [showRefus, setShowRefus] = useState(false)
   const [motifRefus, setMotifRefus] = useState('')
   const [showReponse, setShowReponse] = useState(false)
-  const [noteReponse, setNoteReponse] = useState('')
 
   // Modal création (mes demandes)
   const [showCreer, setShowCreer] = useState(false)
@@ -204,16 +206,35 @@ export default function DemandesExplicationAdminScreen() {
     charger()
   }
 
-  // ── Réponse récupérée ──
-  function ouvrirReponse(d) { setDemandeEnCours(d); setNoteReponse(''); setShowReponse(true) }
-  async function confirmerReponse() {
+  // ── Réponse récupérée : note, photo, sanction obligatoire ──
+  function ouvrirReponse(d) { setDemandeEnCours(d); setShowReponse(true) }
+  async function confirmerReponse(saisie) {
+    const verif = verifierSanction(saisie)
+    if (!verif.ok) return Alert.alert('Sanction incomplète', verif.erreur)
+    const d = demandeEnCours
+    const maintenant = new Date().toISOString()
+    const sanction = champsSanction(saisie, { userNom, maintenant })
     setSaving(true)
-    await supabase.from('demandes_explication').update({
-      statut: 'reponse_recuperee', reponse_recuperee_par: userNom,
-      reponse_recuperee_at: new Date().toISOString(), reponse_note: noteReponse.trim() || null,
-    }).eq('id', demandeEnCours.id)
-    journaliser({ action: 'explication_reponse', details: `${demandeEnCours.travailleur_nom}`, userId, restaurantId: demandeEnCours.restaurant_id }).catch(() => {})
-    setSaving(false); setShowReponse(false); setDemandeEnCours(null); charger()
+    const { error } = await supabase.from('demandes_explication').update({
+      statut: 'reponse_recuperee', reponse_recuperee_par: userNom, reponse_recuperee_at: maintenant,
+      reponse_note: saisie.note.trim() || null, reponse_photo_url: saisie.photo || null, ...sanction,
+    }).eq('id', d.id)
+    setSaving(false)
+    if (error) return Alert.alert('Non enregistré', "La réponse n'a pas été enregistrée. Vérifie ta connexion et réessaie.")
+    const libelle = libelleSanction(sanction)
+    journaliser({ action: 'explication_sanction', details: `${d.travailleur_nom} — ${libelle}`, userId, restaurantId: d.restaurant_id }).catch(() => {})
+    creerNotification({
+      type: 'explication_sanction', titre: '⚖️ Sanction décidée',
+      message: `${d.travailleur_nom} : ${libelle} — par ${userNom}`,
+      restaurant_id: d.restaurant_id, cible_role: ['gerant'], created_by: userId, screen: 'demandes-explication',
+    }).catch(() => {})
+    envoyerNotifSanction(d.travailleur_nom, libelle, d.restaurant_id).catch(() => {})
+    setShowReponse(false); setDemandeEnCours(null); charger()
+  }
+
+  async function imprimerSanction(d) {
+    const restoNom = restaurants.find(r => r.id === d.restaurant_id)?.nom || ''
+    try { await genererPdfSanction({ demande: d, restaurantNom: restoNom }) } catch (_e) { Alert.alert('Erreur', 'Impossible de générer la lettre') }
   }
 
   // ── Relancer (2e demande) ──
@@ -403,7 +424,14 @@ export default function DemandesExplicationAdminScreen() {
       )
     }
     if (['relancee', 'reponse_recuperee'].includes(d.statut)) {
-      return <View style={styles.actions}><Bouton label="📄 Imprimer le PDF" variante="contour" couleur={accent} flex styles={styles} onPress={() => imprimerPdf(d)} /></View>
+      return (
+        <View style={styles.actions}>
+          <Bouton label="📄 Imprimer le PDF" variante="contour" couleur={accent} flex styles={styles} onPress={() => imprimerPdf(d)} />
+          {lettreSanctionPossible(d)
+            ? <Bouton label="📄 Lettre de sanction" variante="plein" couleur="#7A1E1E" flex styles={styles} onPress={() => imprimerSanction(d)} />
+            : null}
+        </View>
+      )
     }
     return null
   }
@@ -463,14 +491,11 @@ export default function DemandesExplicationAdminScreen() {
           onPress={confirmerRefus} disabled={!motifRefus.trim() || saving} styles={styles} />
       </Feuille>
 
-      {/* Réponse récupérée */}
-      <Feuille visible={showReponse} titre="Réponse récupérée" styles={styles}
-        sous={demandeEnCours ? demandeEnCours.travailleur_nom : null}
-        onFermer={() => { setShowReponse(false); setNoteReponse('') }}>
-        <Champ styles={styles} colors={colors} multiline placeholder="Note sur la réponse reçue (optionnel)…"
-          value={noteReponse} onChangeText={setNoteReponse} />
-        <Bouton label={saving ? '…' : '✅ Confirmer'} variante="plein" couleur="#3B8D2F" grand onPress={confirmerReponse} disabled={saving} styles={styles} />
-      </Feuille>
+      {/* Réponse récupérée : note, photo, sanction */}
+      <FeuilleReponse visible={showReponse} demande={demandeEnCours} saving={saving}
+        styles={styles} colors={colors} accent={accent}
+        onFermer={() => { setShowReponse(false); setDemandeEnCours(null) }}
+        onConfirmer={confirmerReponse} />
 
       {/* Création (mes demandes) : acceptée automatiquement */}
       <Feuille visible={showCreer} titre="Nouvelle demande d'explication" sous="Acceptée automatiquement" styles={styles} onFermer={() => setShowCreer(false)}>
