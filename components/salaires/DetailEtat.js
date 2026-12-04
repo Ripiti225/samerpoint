@@ -104,7 +104,7 @@ export default function DetailEtat({ visible, resto, mois, ctx, estManager, onFe
                 <Text style={{ color: l.reste_a_payer > 0 ? accent : colors.textMuted, fontWeight: '800' }}>{F(l.reste_a_payer)}</Text>
               </View>
               <Text style={{ color: colors.textMuted, fontSize: 12, marginTop: 2 }}>
-                {l.jours_pointes} j {admin ? 'payés' : 'pointés'} · {l.absences_non_justifiees} absence(s) · dû {F(l.du)} · versé {F(l.deja_verse)}
+                {l.jours_pointes} j {admin ? 'payés' : 'pointés'} · {l.absences_non_justifiees} absence(s){l.jours_mise_a_pied ? ` dont ${l.jours_mise_a_pied} j de mise à pied` : ''} · dû {F(l.du)} · versé {F(l.deja_verse)}
                 {l.bulletin ? ` · net bulletin ${F(l.bulletin.calcul.net)}` : ''}
               </Text>
               {estContractuel(l.type_contrat) && !l.bulletin

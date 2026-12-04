@@ -77,9 +77,9 @@ export default function FeuilleLigne({ visible, ligne, mois, onFermer, onEnregis
 
   return (
     <Feuille visible={visible} styles={styles} onFermer={onFermer} titre={ligne.nom}
-      sous={administration
-        ? `${ligne.jours_pointes} jours payés · ${ligne.absences_non_justifiees} absence(s) non payée(s) · reste ${F(ligne.reste_a_payer)}`
-        : `${ligne.jours_pointes} jours pointés · ${ligne.absences_non_justifiees} absence(s) non justifiée(s) · reste ${F(ligne.reste_a_payer)}`}>
+      sous={`${administration
+        ? `${ligne.jours_pointes} jours payés · ${ligne.absences_non_justifiees} absence(s) non payée(s)`
+        : `${ligne.jours_pointes} jours pointés · ${ligne.absences_non_justifiees} absence(s) non justifiée(s)`}${ligne.jours_mise_a_pied ? ` dont ${ligne.jours_mise_a_pied} j de mise à pied` : ''} · reste ${F(ligne.reste_a_payer)}`}>
       <Libelle styles={styles}>{administration ? 'Absences non payées' : 'Absences justifiées'}</Libelle>
       {absences.length ? absences.map((a, i) => ligneListe(`${a.date.slice(8, 10)}/${a.date.slice(5, 7)} — ${a.motif}`, () => retirer(setAbsences, i), i))
         : <Text style={{ color: colors.textMuted }}>Aucune.</Text>}
