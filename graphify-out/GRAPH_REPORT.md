@@ -1,16 +1,16 @@
-# Graph Report - samtrackly  (2026-11-30)
+# Graph Report - samtrackly-sanction  (2026-12-04)
 
 ## Corpus Check
-- 779 files · ~955,839 words
+- 798 files · ~976,758 words
 - Verdict: corpus is large enough that graph structure adds value.
 
 ## Summary
-- 6534 nodes · 17170 edges · 471 communities (363 shown, 108 thin omitted)
-- Extraction: 99% EXTRACTED · 1% INFERRED · 0% AMBIGUOUS · INFERRED: 178 edges (avg confidence: 0.85)
+- 6677 nodes · 17492 edges · 481 communities (371 shown, 110 thin omitted)
+- Extraction: 99% EXTRACTED · 1% INFERRED · 0% AMBIGUOUS · INFERRED: 201 edges (avg confidence: 0.85)
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `39177b12`
+- Built from commit: `a29733ae`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -19,12 +19,12 @@
 - exportRapportMensuel.js
 - InventaireScreen
 - lib/contrats.js
-- BrouillonsFournisseursScreen
+- brouillons-fournisseurs.js
 - moteurVentesYango
 - ContactsScreen
 - expo
-- tresorerie-partenaires.js
-- VerificationScreen
+- FeuilleImport
+- verification.js
 - recherche.js
 - tresorerie/salairesTravailleurs.js
 - lib/tresorerie.js
@@ -32,36 +32,36 @@
 - LitigesScreen
 - litigesPlateformes.js
 - Handoff — Samtrackly / SamerPoint
-- resteDu
+- cheques.js
 - EcranModerne.js
 - Travailleurs & Utilisateurs par restaurant
 - DashboardGlobalScreen
-- tresorerie-banque.js
+- useStylesTreso
 - recherche_globale
-- FormulaireDemande.js
-- partenairesImport.js
+- lib/recrutement.js
+- partenaires.js
 - VentesScreen
-- app/evenements.js
+- evenementsDb.js
 - ParametresScreen
 - fetchRestaurants
 - lib/evenements.js
-- PointShiftScreen
+- AppContext.js
 - dependencies
 - Gestion des contrats de travail (RH)
 - importDroitsCnps.js
 - Écran Contrats autonome — design
 - point-caissier.js
 - FournisseursScreen
-- FeuilleTransfertFond.js
+- fmt
 - Le POS Samer alimente Samtrackly — bascule des caissiers, site par site
 - Architecture
-- ApercuContrat.js
+- presences.js
 - Architecture
 - deductions-gerant.js
 - Avis clients Yango & Glovo — mise en service
 - Comparaison A / B — Dashboard Global
-- miseAJourFichesDb.js
-- statsPOS.js
+- administrationDb.js
+- dashboard-global.js
 - platform_reviews
 - paieDb.js
 - ingest-reviews/index.ts
@@ -72,7 +72,7 @@
 - Structure des fichiers
 - Périmètre
 - Le pont pousse aussi l'inventaire — POS Samer → Samtrackly
-- dashboard-global.js
+- dashboardGlobal.js
 - scripts
 - Plan de durcissement sécurité — Edge Functions (option 1)
 - explore.tsx
@@ -84,10 +84,10 @@
 - Pont inventaire POS → Samtrackly — Implementation Plan
 - deductionsVerification.js
 - Nouvelle Trésorerie — prévisions, dette récente, charges post-payées
-- fmt
+- aujourdhuiISO
 - alertesStock.js
 - AccueilManager.js
-- lib/historique.js
+- lib/supervision.js
 - rupturesStock.js
 - devDependencies
 - tsconfig.json
@@ -102,7 +102,7 @@
 - supabase_date_point_transactions.sql
 - transactions-fournisseurs-date.js
 - SectionPaie.js
-- FormulaireGeneration
+- supervisionDb.js
 - FicheTravailleur.js
 - États de salaire et bulletins de paie — conception
 - public.deductions_verification
@@ -124,7 +124,7 @@
 - expo-router
 - Droits des anciens travailleurs — conception
 - Fournisseurs administratifs — conception
-- depensesSalairesShift
+- point-shift.js
 - Global Constraints
 - parallax-scroll-view.tsx
 - chargesMois.js
@@ -155,18 +155,18 @@
 - public.redecider_ecart_inventaire
 - accueil.js
 - inventaire_lignes
-- CalendrierPeriode
-- RecapVerifications
+- ChampDate.js
+- supabase.js
 - Modales.js
-- LitigesStockInitial.js
+- correctionStockInitial.js
 - inventaire_lignes
-- avis-plateformes.js
+- reponsesAvis.js
 - moteurAvis
 - public.points_shifts
 - public.restaurants
 - supabase_pos_vente_systeme.sql
 - public.points_shifts
-- photoQueue.js
+- avis-plateformes.js
 - inventaires_shifts
 - inventaires_shifts
 - inventaireGlobal.js
@@ -182,7 +182,7 @@
 - public.points_shifts
 - Global Constraints
 - Q: Pourquoi les photos des factures fournisseurs s'affichent dans Vérification mais pas dans Crédits fournisseurs ?
-- verification.js
+- superviseur.js
 - Q: Pourquoi les photos visibles dans Vérification restent absentes de l'historique Crédits fournisseurs sur localhost ?
 - Trésorerie — étape 1 : le socle
 - public.points_shifts
@@ -213,13 +213,13 @@
 - @shopify/react-native-skia
 - points_shifts
 - Favori « Ventes Yango → Samtrackly » — conception (27/10/2026)
-- livraisons.js
-- basculePOS.js
+- noteCaissier.js
+- FicheRestaurant
 - Trésorerie étape 3 — Nouvel accueil — Implementation Plan
 - expo-document-picker
 - Structure des fichiers
 - moteurRelais
-- evenementsDb.js
+- cotisations.js
 - expo-local-authentication
 - Correction et complément des fiches travailleurs par la RH — conception
 - Trésorerie étape 4 — Prévisions — Implementation Plan
@@ -229,7 +229,7 @@
 - app/_layout.tsx
 - equipeDb.js
 - Accueil gérant modernisé — conception
-- Avatar.js
+- OngletTravailleurs.js
 - Global Constraints
 - Global Constraints
 - expo-web-browser
@@ -239,7 +239,7 @@
 - jspdf-autotable
 - envoiAvis.test.mjs
 - Fichiers
-- lib/corbeille.js
+- modifier-point.js
 - travailleurs
 - Carte des fichiers
 - @react-native-async-storage/async-storage
@@ -278,22 +278,22 @@
 - Carte des fichiers
 - etatSalaire.js
 - litigesResume.js
-- LigneEvenement.js
+- appreciation
 - choisirPhoto
 - Jours fériés ivoiriens et alertes de stock — conception
 - Clôture du mois — conception
 - permissions
 - Global Constraints
 - Recrutement et contrats signés dans l'application — conception
-- supervisionDb.js
-- RecapPointScreen
-- pdfBulletin.js
+- VisiteEnCours.js
+- recap-point.js
+- VisiteEnCours
 - BandeauGerant.js
 - expo-linking
 - Fichiers
 - external-link.tsx
-- manquantsSaisie.js
-- fondTresorerieDb.js
+- avisResume.js
+- avisPlateformesDb.js
 - extra
 - Recherche globale — lot 2, vague B — design
 - supabase_droits_anciens_soldes.sql
@@ -301,10 +301,10 @@
 - Calendrier : toutes les dates de l'application — conception
 - public.mesures_vitesse
 - Global Constraints
-- ModifierInventaireScreen
+- Litiges de stock initial visibles d'un jour sur l'autre — conception
 - fournisseurs
 - demandes_travailleurs
-- DocumentsScreen
+- documents.js
 - cachets-contrat.sh
 - groupesAccueil.js
 - comptesTechniques.js
@@ -329,18 +329,18 @@
 - tresorerie_payer_fournisseur_admin
 - expo-font
 - public.stats_plats
-- shiftsAJour.js
-- app/bouton-avis.js
+- periodeComparee.js
+- statsPOSDb.js
 - public.verifier_carte
 - verifier.js
-- erreursLisibles.js
+- app/journal.js
 - expo-file-system
 - expo-status-bar
 - public.objectifs_restaurants
 - Global Constraints
 - bulletin.js
 - qrcode
-- chargerTousTravailleurs
+- statsPOSRequete.js
 - react-native-calendars
 - react-native-reanimated
 - public.cartes_travailleurs
@@ -367,8 +367,8 @@
 - public.fixer_litige_surplus
 - supabase_calendrier_acces.sql
 - animations.js
-- uploadFichier
-- suppressionCompte.js
+- Demande d'explication — photo et sanction à la réponse récupérée
+- decodeurTexteLatin1.js
 - public.plats_services
 - joursRepos.js
 - session/index.ts
@@ -377,39 +377,48 @@
 - Global Constraints
 - supabase_jours_feries.sql
 - public.evenements_groupe
-- expo
-- FeuilleLigne
-- offlineQueue.js
+- supabase_litiges_stock_initial_liste.sql
+- VerificateurScreen
+- photoQueue.js
+- Global Constraints
 - tresorerie_cotisations_recues
+- ResumeAvis.js
 - supabase_tresorerie_alertes.sql
 - supabase_tresorerie_charges.sql
 - verifications_stock
-- miniature
+- codes.js
+- noteCaissierCharge.js
 - expo-dev-client
 - restaurants
 - Export comptable SYSCOHADA — étape 1 : journal de Caisse des restaurants
-- creditsFournisseurs.js
+- credits-fournisseurs.js
 - brouillonGerant.js
 - paieAdministration.js
 - salaires.js
 - parametres.js
 - stats-caissiers.js
+- Global Constraints
 - rapportDirection.js
 - Global Constraints
 - Export comptable SYSCOHADA — étape 3 : journal de Paie
 - Global Constraints
 - tresorerie_dus
+- codesDb.js
 - react
+- biometrie.test.mjs
 - historique_credit_fournisseurs
 - transactions_fournisseurs
+- exceljs
 - Espace Administration
 - Salariés de l'administration
+- public.demandes_explication
 - supabase_administration.sql
 - LoginScreen
 - deplacementShift.test.mjs
 - ruptures_stock
 - Ruptures de stock : produits à 0 depuis plus de 48 h
 - Salaires à payer, travailleur par travailleur
+- public.lignes_etat_salaire
 - pptxgenjs
 - employeurs_paie
 - lignes_etat_salaire
@@ -420,11 +429,11 @@
 
 ## God Nodes (most connected - your core abstractions)
 1. `journaliser()` - 182 edges
-2. `useTheme()` - 139 edges
+2. `useTheme()` - 143 edges
 3. `useApp()` - 114 edges
 4. `fmt()` - 112 edges
 5. `useStylesTreso()` - 111 edges
-6. `VerificationScreen()` - 93 edges
+6. `VerificationScreen()` - 97 edges
 7. `supabase` - 93 edges
 8. `aujourdhuiISO()` - 89 edges
 9. `LitigesScreen()` - 81 edges
@@ -439,21 +448,21 @@
   app/cloture-mois.js → lib/journal.js
 - `rouvrir()` --calls--> `journaliser()`  [EXTRACTED]
   app/cloture-mois.js → lib/journal.js
-- `renderCourbesComparees()` --indirect_call--> `fmtCourt()`  [INFERRED]
-  app/dashboard-global.js → lib/graphiques.js
+- `exporter()` --calls--> `exporterJournalCaisse()`  [EXTRACTED]
+  app/cloture-mois.js → lib/exportJournalCaisse.js
 
 ## Import Cycles
 - None detected.
 
-## Communities (471 total, 108 thin omitted)
+## Communities (481 total, 110 thin omitted)
 
 ### Community 0 - "contratsSignesDb.js"
-Cohesion: 0.16
-Nodes (35): enregistrer(), FeuilleSignature(), demander(), generer(), accepterDemande(), ajouterTravailleurDirect(), annulerContrat(), base64VersOctets() (+27 more)
+Cohesion: 0.09
+Nodes (55): FeuilleBaremes(), editer(), enregistrer(), supprimer(), FeuilleSignature(), CHAMPS_FICHE, decouperNom(), demander() (+47 more)
 
 ### Community 1 - "exportRapportMensuel.js"
-Cohesion: 0.09
-Nodes (84): DetailProduit(), exporter(), formaterMontantSigneFCFA(), chargerDetailProduit(), exporterDetailPdf(), exporterDetailXlsx(), fetchPagine(), formaterDateFr() (+76 more)
+Cohesion: 0.07
+Nodes (98): DetailProduit(), exporter(), formaterMontantSigneFCFA(), chargerDetailProduit(), exporterDetailPdf(), exporterDetailXlsx(), fetchPagine(), formaterDateFr() (+90 more)
 
 ### Community 2 - "InventaireScreen"
 Cohesion: 0.11
@@ -461,10 +470,10 @@ Nodes (70): InventaireScreen(), aExplicationKey(), analyserSourceStock(), appliq
 
 ### Community 3 - "lib/contrats.js"
 Cohesion: 0.06
-Nodes (80): ContratsScreen(), annulerCircuit(), charger(), contratsDe(), enregistrerContrat(), messageErreur(), ouvrirFiche(), pied() (+72 more)
+Nodes (73): ContratsScreen(), annulerCircuit(), charger(), contratsDe(), enregistrerContrat(), messageErreur(), ouvrirFiche(), pied() (+65 more)
 
-### Community 4 - "BrouillonsFournisseursScreen"
-Cohesion: 0.23
+### Community 4 - "brouillons-fournisseurs.js"
+Cohesion: 0.26
 Nodes (14): BrouillonsFournisseursScreen(), charger(), confirmerIgnorer(), confirmerIgnorerLot(), grouperParPoint(), quitterSelection(), reinjecter(), retirerDuBrouillon() (+6 more)
 
 ### Community 5 - "moteurVentesYango"
@@ -479,49 +488,49 @@ Nodes (33): ContactsScreen(), envoyerWhatsApp(), nettoyer(), AnalyseClients(), C
 Cohesion: 0.13
 Nodes (14): expo, icon, name, orientation, owner, runtimeVersion, scheme, slug (+6 more)
 
-### Community 8 - "tresorerie-partenaires.js"
-Cohesion: 0.10
-Nodes (48): FeuilleImport(), choisir(), confirmer(), ecoute(), FeuillePub(), enregistrer(), FeuilleReception(), enregistrer() (+40 more)
+### Community 8 - "FeuilleImport"
+Cohesion: 0.38
+Nodes (5): FeuilleImport(), choisir(), ecoute(), choisirEtLireExcel(), messageValide()
 
-### Community 9 - "VerificationScreen"
-Cohesion: 0.06
-Nodes (55): VerificationScreen(), appliquerDeltaFond(), changerMois(), changerResto(), chargerInventaire(), chargerPointsResto(), chargerRestaurants(), chargerVentesInventaire() (+47 more)
+### Community 9 - "verification.js"
+Cohesion: 0.05
+Nodes (79): estTransactionGerant(), makeStyles(), STATUT_MACHINE, VerificationScreen(), appliquerDeltaFond(), changerMois(), changerResto(), chargerInventaire() (+71 more)
 
 ### Community 10 - "recherche.js"
-Cohesion: 0.13
-Nodes (34): EnteteRubrique(), makeStyles(), montantTexte(), Recherche(), basculer(), messageVide(), ouvrir(), renderLigne() (+26 more)
+Cohesion: 0.14
+Nodes (32): EnteteRubrique(), makeStyles(), montantTexte(), Recherche(), basculer(), messageVide(), ouvrir(), renderLigne() (+24 more)
 
 ### Community 11 - "tresorerie/salairesTravailleurs.js"
 Cohesion: 0.14
-Nodes (34): EditeurDetail(), enregistrer(), Paiement(), enregistrer(), SectionSalairesTravailleurs(), apresEcriture(), charger(), basculerSelection() (+26 more)
+Nodes (35): EditeurDetail(), enregistrer(), LigneTravailleur(), Paiement(), enregistrer(), SectionSalairesTravailleurs(), apresEcriture(), charger() (+27 more)
 
 ### Community 12 - "lib/tresorerie.js"
-Cohesion: 0.06
-Nodes (83): FeuilleEdition(), echeanceDe(), enregistrer(), FormCotisation(), estBanque(), enregistrer(), finDuMois(), SectionRetenueLitiges() (+75 more)
+Cohesion: 0.07
+Nodes (76): FeuilleEdition(), echeanceDe(), enregistrer(), estBanque(), chargerTresorerie(), basculerMois(), FeuilleEcheance(), enregistrer() (+68 more)
 
 ### Community 13 - "biometrieWeb.js"
-Cohesion: 0.11
-Nodes (26): ajouterEnrolement(), depuisBase64Url(), empreinteTexte(), memeCompte(), normaliserEnrolements(), peutProposerActivation(), retirerEnrolement(), ROLES_BIOMETRIE (+18 more)
+Cohesion: 0.14
+Nodes (22): ajouterEnrolement(), depuisBase64Url(), memeCompte(), normaliserEnrolements(), retirerEnrolement(), ROLES_BIOMETRIE, texteSignature(), versBase64Url() (+14 more)
 
 ### Community 14 - "LitigesScreen"
-Cohesion: 0.07
-Nodes (67): canalAvis(), couleurMontant(), fmt(), fmtShort(), formDateDefaut(), LitigesScreen(), actions(), actionsPlateforme() (+59 more)
+Cohesion: 0.08
+Nodes (66): canalAvis(), couleurMontant(), fmt(), fmtShort(), formDateDefaut(), LitigesScreen(), actions(), actionsPlateforme() (+58 more)
 
 ### Community 15 - "litigesPlateformes.js"
-Cohesion: 0.07
-Nodes (53): CorrespondancesPlats(), enregistrer(), makeStyles(), apparier(), CHAMP_RETENUE, CHAMPS_COMPARES, cleComparaison(), cleResponsable() (+45 more)
+Cohesion: 0.08
+Nodes (51): enregistrer(), apparier(), CHAMP_RETENUE, CHAMPS_COMPARES, cleComparaison(), cleResponsable(), comparerJournee(), comparerJourneesCroisees() (+43 more)
 
 ### Community 16 - "Handoff — Samtrackly / SamerPoint"
 Cohesion: 0.06
-Nodes (33): ✅ 1. Congés futurs saisis par le RH — CODE FAIT (non déployé), ~~1. Congés futurs saisis par le RH~~ (spec d'origine), 2. Demandes d'explication — workflow avec suivi, ✅ 2. Demandes d'explication — workflow avec suivi — CODE FAIT (non déployé), 31/10/2026 — Paie : Al Kayan, À la Braise, fin de CDD, 3. Gestion de stock (menu Manager & Admin), ✅ 3. Gestion de stock (menu Manager & Admin) — CODE FAIT (non déployé), 4. Textes PDF prédéfinis (+25 more)
+Nodes (35): ✅ 1. Congés futurs saisis par le RH — CODE FAIT (non déployé), ~~1. Congés futurs saisis par le RH~~ (spec d'origine), 2. Demandes d'explication — workflow avec suivi, ✅ 2. Demandes d'explication — workflow avec suivi — CODE FAIT (non déployé), 31/10/2026 — Paie : Al Kayan, À la Braise, fin de CDD, 3. Gestion de stock (menu Manager & Admin), ✅ 3. Gestion de stock (menu Manager & Admin) — CODE FAIT (non déployé), 4. Textes PDF prédéfinis (+27 more)
 
-### Community 17 - "resteDu"
+### Community 17 - "cheques.js"
 Cohesion: 0.06
-Nodes (59): FeuilleCheque(), enregistrer(), TresorerieChequesScreen(), annulerEncaissement(), TresorerieScreen(), chargerTresorerie(), chequeDePrevision(), chequeDuPaiement() (+51 more)
+Nodes (59): FeuilleCheque(), enregistrer(), FeuilleDetailCheque(), FeuilleEncaissement(), styleEtat(), TresorerieChequesScreen(), annulerEncaissement(), TresorerieScreen() (+51 more)
 
 ### Community 18 - "EcranModerne.js"
-Cohesion: 0.08
-Nodes (51): FAMILLES, AdministrationScreen(), ONGLETS_FIXES, FORM_VIDE, ONGLETS, RecrutementScreen(), renderContrat(), STATUTS_CONTRAT_GERANT (+43 more)
+Cohesion: 0.07
+Nodes (66): FAMILLES, COULEURS_FILTRES, LIGNE_A_TRAITER, FILTRES, STATUTS_CONTRAT_GERANT, ADMIN, CRITERE_VIDE, SupervisionScreen() (+58 more)
 
 ### Community 19 - "Travailleurs & Utilisateurs par restaurant"
 Cohesion: 0.08
@@ -531,49 +540,49 @@ Nodes (23): 🏪 Al Kayan KMS, 🏪 Al Kayan Yop, 🌍 Comptes globaux (manager 
 Cohesion: 0.08
 Nodes (38): DashboardGlobalScreen(), calculerAlertesGlobal(), chargerPoints(), chargerPrecedente(), confirmerPeriode(), decalerMoisSaisie(), enregistrerObjectifs(), formatDate() (+30 more)
 
-### Community 21 - "tresorerie-banque.js"
+### Community 21 - "useStylesTreso"
 Cohesion: 0.08
-Nodes (45): CarteCompte(), estEspeces(), estTete(), FeuilleCompte(), confirmerSuppression(), FormMouvement(), enregistrer(), FormVirement() (+37 more)
+Nodes (68): CarteCompte(), estEspeces(), estTete(), FeuilleCompte(), FormMouvement(), ICONES_TYPE, jourLong(), LIBELLES_TYPE (+60 more)
 
 ### Community 22 - "recherche_globale"
 Cohesion: 0.06
 Nodes (29): deductions_verification, depenses, depenses_gerant_caisse, documents, documents_travailleurs, inventaires, demandes, charges (+21 more)
 
-### Community 23 - "FormulaireDemande.js"
-Cohesion: 0.12
-Nodes (30): Signature(), FeuilleDemandeRH(), accepter(), ouvrirCorrection(), refuser(), refuser(), valider(), depuisDemande() (+22 more)
+### Community 23 - "lib/recrutement.js"
+Cohesion: 0.14
+Nodes (22): Signature(), depuisDemande(), FormulaireDemande(), enregistrerDirect(), envoyer(), joindrePdf(), valider(), PadSignature (+14 more)
 
-### Community 24 - "partenairesImport.js"
-Cohesion: 0.15
-Nodes (26): moteur, PLACES, source, analyserGlovo(), analyserYango(), arrondirTotaux(), codeGlovo(), codeParMotsCles() (+18 more)
+### Community 24 - "partenaires.js"
+Cohesion: 0.09
+Nodes (47): moteur, PLACES, source, ajouterJours(), COMPTE_TETE_DE_FOND, dernierJourDuMois(), estimerPeriode(), historiquePartenaires() (+39 more)
 
 ### Community 25 - "VentesScreen"
-Cohesion: 0.12
-Nodes (16): VentesScreen(), allerAuRecap(), gererPhoto(), sauvegarderEtContinuer(), sauvegarderPhotosPoints(), syncLitigesResponsables(), CHAMPS_REMPLIS_PAR_LE_POS, estRempliParLePOS() (+8 more)
+Cohesion: 0.13
+Nodes (15): VentesScreen(), allerAuRecap(), gererPhoto(), sauvegarderEtContinuer(), sauvegarderPhotosPoints(), syncLitigesResponsables(), OngletFournisseurs(), fmt() (+7 more)
 
-### Community 26 - "app/evenements.js"
-Cohesion: 0.18
-Nodes (21): EvenementsScreen(), FILTRES, RappelEvenements(), droitsDates(), filtrerParDroits(), filtreVisible(), lignesDates(), n() (+13 more)
+### Community 26 - "evenementsDb.js"
+Cohesion: 0.15
+Nodes (23): EvenementsScreen(), RappelEvenements(), Survol(), droitsDates(), filtrerParDroits(), filtreVisible(), SANS_TRESORERIE, lignes() (+15 more)
 
 ### Community 27 - "ParametresScreen"
-Cohesion: 0.15
-Nodes (24): makeStyles(), ParametresScreen(), ajouterDocument(), champsFactureMensuelle(), chargerDocsTravailleur(), chargerDonnees(), chargerTousRestaurants(), gererPhotoDoc() (+16 more)
+Cohesion: 0.11
+Nodes (30): ParametresScreen(), basculerRestaurant(), CarteBascule(), champsFactureMensuelle(), chargerComptesShifts(), chargerDocsTravailleur(), chargerDonnees(), chargerTousRestaurants() (+22 more)
 
 ### Community 28 - "fetchRestaurants"
-Cohesion: 0.21
-Nodes (14): chargerUtilisateurs(), choisirRestaurant(), fetchRestaurants(), ajouterReconnu(), ecranDeDepart(), estReconnu(), nettoyerReconnus(), normaliserReconnus() (+6 more)
+Cohesion: 0.23
+Nodes (13): choisirRestaurant(), fetchRestaurants(), ajouterReconnu(), ecranDeDepart(), estReconnu(), nettoyerReconnus(), normaliserReconnus(), signatureResto() (+5 more)
 
 ### Community 29 - "lib/evenements.js"
-Cohesion: 0.12
-Nodes (29): FeuilleMessage(), ouvrir(), ouvrirSms(), ajouterJours(), bissextile(), comparerLignes(), construireFil(), construireLignes() (+21 more)
+Cohesion: 0.11
+Nodes (34): FeuilleMessage(), ouvrir(), ouvrirSms(), ajouterJours(), bissextile(), champsEvenement(), comparerLignes(), construireFil() (+26 more)
 
-### Community 30 - "PointShiftScreen"
-Cohesion: 0.08
-Nodes (30): effacerDraft(), lireDraft(), PointShiftScreen(), chargerStatutInventaire(), gererPhoto(), sauvegarderShift(), selectionnerPhoto(), validerShift() (+22 more)
+### Community 30 - "AppContext.js"
+Cohesion: 0.11
+Nodes (29): confirmer(), effacerDraft(), sauvegarderShift(), venteShift(), sortir(), seDeconnecter(), depensesToday(), laborCostMontant() (+21 more)
 
 ### Community 31 - "dependencies"
 Cohesion: 0.09
-Nodes (23): expo-constants, expo-device, expo-sharing, expo-splash-screen, @expo/vector-icons, dependencies, exceljs, expo-constants (+15 more)
+Nodes (23): expo, expo-constants, expo-device, expo-sharing, expo-splash-screen, @expo/vector-icons, dependencies, expo (+15 more)
 
 ### Community 32 - "Gestion des contrats de travail (RH)"
 Cohesion: 0.10
@@ -588,16 +597,16 @@ Cohesion: 0.11
 Nodes (18): Ajouter un contrat, Changements ailleurs, Durées de contrat, Décisions, Découpage des fichiers, Fiche d'un travailleur et actions, Hors périmètre, Interfaces (+10 more)
 
 ### Community 35 - "point-caissier.js"
-Cohesion: 0.13
+Cohesion: 0.14
 Nodes (22): BlocKdo(), couleurEcart(), DETAIL_VIDE, fmt(), makeStyles(), PointCaissierScreen(), ouvrir(), titreJour() (+14 more)
 
 ### Community 36 - "FournisseursScreen"
-Cohesion: 0.16
-Nodes (20): FournisseursScreen(), chargerFournisseurs(), choisirPhoto(), creditVeille(), enregistrerTout(), getTransaction(), prendrePhoto(), restedu() (+12 more)
+Cohesion: 0.24
+Nodes (16): FournisseursScreen(), choisirPhoto(), creditVeille(), enregistrerTout(), getTransaction(), prendrePhoto(), restedu(), saveFournisseur() (+8 more)
 
-### Community 37 - "FeuilleTransfertFond.js"
-Cohesion: 0.12
-Nodes (36): FeuillePlafonds(), enregistrer(), FeuilleTransfertFond(), annuler(), confirmer(), transferer(), signe(), alertesNouvelles() (+28 more)
+### Community 37 - "fmt"
+Cohesion: 0.09
+Nodes (43): TuilesMois(), FeuilleEmprunt(), enregistrer(), annuler(), annulerUnEmprunt(), AnciennesFiches(), remplacer(), dejaPaye() (+35 more)
 
 ### Community 38 - "Le POS Samer alimente Samtrackly — bascule des caissiers, site par site"
 Cohesion: 0.11
@@ -607,17 +616,17 @@ Nodes (17): 10. Les contacts, 11. Points ouverts, 12. Résistance aux pannes, 13
 Cohesion: 0.11
 Nodes (16): Activity Journal (`lib/journal.js`), Architecture, Commands, Constants (`lib/constants.js`), Database — Supabase (`lib/supabase.js`), Déploiement — TOUJOURS en mise à jour automatique, graphify, iOS Web Specifics (+8 more)
 
-### Community 40 - "ApercuContrat.js"
-Cohesion: 0.13
-Nodes (16): ApercuContrat(), SERIF, t(), CACHET_CONTRAT_KAYAN, CACHET_CONTRAT_SAMER, cachetContrat(), LOGO_KAYAN, LOGO_SAMER (+8 more)
+### Community 40 - "presences.js"
+Cohesion: 0.10
+Nodes (31): DEMANDE_COLOR_DEFAULT, getStatutColor(), makeStyles(), PresencesScreen(), confirmerShift(), sauvegarderPresence(), setStatutRapide(), STATUT_COLORS (+23 more)
 
 ### Community 41 - "Architecture"
 Cohesion: 0.11
 Nodes (16): Activity Journal (`lib/journal.js`), Architecture, Commands, Constants (`lib/constants.js`), Database — Supabase (`lib/supabase.js`), Déploiement — TOUJOURS en mise à jour automatique, graphify, iOS Web Specifics (+8 more)
 
 ### Community 42 - "deductions-gerant.js"
-Cohesion: 0.12
-Nodes (39): ETAPES, ETAPES_COURTES, BlocPhotosFacture(), locaux, EMOJIS, OngletDepenses(), OngletPaies(), PhotoJustificatif() (+31 more)
+Cohesion: 0.13
+Nodes (36): ETAPES, ETAPES_COURTES, BlocPhotosFacture(), locaux, EMOJIS, OngletDepenses(), OngletPaies(), Bandeau() (+28 more)
 
 ### Community 43 - "Avis clients Yango & Glovo — mise en service"
 Cohesion: 0.17
@@ -627,13 +636,13 @@ Nodes (11): 1. Migration, 2. Secret + déploiement de la fonction, 3. Premier en
 Cohesion: 0.08
 Nodes (23): 10. Tests, 11. Définition de « terminé », 1. Le problème, 2. Périmètre, 3.1 La période B n'est pas choisie, elle est déduite, 3.2 Qui remplit A et B, et ce que devient `restoFiltre`, 3. Les deux modes, 4.1 Les couleurs (+15 more)
 
-### Community 45 - "miseAJourFichesDb.js"
+### Community 45 - "administrationDb.js"
 Cohesion: 0.15
-Nodes (19): EmbauchesScreen(), ouvrir(), prevenirTous(), relancer(), renderDemande(), champsCorriges(), TEXTE_DATE_LIMITE, accepterMiseAJour() (+11 more)
+Nodes (28): FeuilleContact(), enregistrer(), supprimer(), FeuilleEcheance(), enregistrer(), supprimer(), basculer(), FeuilleSalarie() (+20 more)
 
-### Community 46 - "statsPOS.js"
-Cohesion: 0.22
-Nodes (23): renderActivite(), feuillesAnalyse(), CANAUX_POS, canauxParHeure(), canauxParPlat(), cleCanal(), creneauxForts(), faitsMarquants() (+15 more)
+### Community 46 - "dashboard-global.js"
+Cohesion: 0.17
+Nodes (29): renderActivite(), jaugeStyles, PERIODES, PIE_COLORS, PILIERS, PILIERS_COMPARABLES, feuillesAnalyse(), CANAUX_POS (+21 more)
 
 ### Community 47 - "platform_reviews"
 Cohesion: 0.15
@@ -641,7 +650,7 @@ Nodes (11): rattacher_avis(), rattacher_avis(), resoudre_restaurant_avis(), trg_
 
 ### Community 48 - "paieDb.js"
 Cohesion: 0.20
-Nodes (30): DetailEtat(), F(), estContractuel(), ajouterCotisation(), CHAMPS_FICHE, chargerEmployeurs(), chargerFichesPaie(), chargerLignes() (+22 more)
+Nodes (28): DetailEtat(), F(), chargerPaiesGerant(), chargerPresences(), estContractuel(), ajouterCotisation(), CHAMPS_FICHE, chargerEmployeurs() (+20 more)
 
 ### Community 49 - "ingest-reviews/index.ts"
 Cohesion: 0.12
@@ -656,12 +665,12 @@ Cohesion: 0.18
 Nodes (13): demandes_explication, entrees_shift, erreurs_client, inventaire_lignes, inventaires_shifts, litiges_responsables, points_shifts_vente_machine, fournisseurs (+5 more)
 
 ### Community 52 - "CorrectionPointScreen"
-Cohesion: 0.21
-Nodes (8): CorrectionPointScreen(), initEdits(), _marquerCorrige(), marquerSansEdit(), recalculerTotaux(), sauvegarder(), toggleExpand(), makeStyles()
+Cohesion: 0.17
+Nodes (10): CorrectionPointScreen(), initEdits(), _marquerCorrige(), marquerSansEdit(), recalculerTotaux(), sauvegarder(), toggleExpand(), makeStyles() (+2 more)
 
 ### Community 53 - "components/graphiques.js"
-Cohesion: 0.12
-Nodes (31): nb(), PastilleEvolution(), ResumeContacts(), Anneau(), Barres(), BarresHorizontales(), CarteChaleur(), CarteGraphique() (+23 more)
+Cohesion: 0.11
+Nodes (32): nb(), PastilleEvolution(), ResumeContacts(), Anneau(), Barres(), BarresHorizontales(), CarteChaleur(), CarteGraphique() (+24 more)
 
 ### Community 54 - "Structure des fichiers"
 Cohesion: 0.15
@@ -675,9 +684,9 @@ Nodes (12): 1. Le bouton (`app/verification.js`), 2. Le modal — réutilisé, a
 Cohesion: 0.15
 Nodes (12): 1. Ce qui existe déjà côté POS (vérifié le 2026-08-20), 2. Ce qui manque, 3. Où ça s'ajoute, 4. Correspondance des champs, 5. Idempotence, 6. Ce que ce chantier ne change PAS, 7. Migration Samtrackly, 8. Tests (+4 more)
 
-### Community 57 - "dashboard-global.js"
-Cohesion: 0.09
-Nodes (49): jaugeStyles, PERIODES, PIE_COLORS, PILIERS, PILIERS_COMPARABLES, BarreComparaison(), makeStyles(), MODE_PERIODES (+41 more)
+### Community 57 - "dashboardGlobal.js"
+Cohesion: 0.10
+Nodes (42): BarreComparaison(), makeStyles(), MODE_PERIODES, MODE_RESTOS, SelecteurTerme(), COULEUR_ECART, LigneComparee(), makeStyles() (+34 more)
 
 ### Community 58 - "scripts"
 Cohesion: 0.15
@@ -700,8 +709,8 @@ Cohesion: 0.23
 Nodes (8): Contrat, enCours(), finEffective(), joursRestants(), palierAEnvoyer(), PALIERS, ROLES_ADMIN, versUTC()
 
 ### Community 64 - "rapportMensuel.js"
-Cohesion: 0.15
-Nodes (36): OngletMensuel(), exporter(), chargerCumulShifts(), cloturesPOS(), dedupliquerClotures(), entierOuNull(), estCloturePOS(), resumerEcartsEspeces() (+28 more)
+Cohesion: 0.16
+Nodes (34): chargerCumulShifts(), cloturesPOS(), dedupliquerClotures(), entierOuNull(), estCloturePOS(), resumerEcartsEspeces(), resumerEcartsGlobaux(), CATEGORIES_DEPENSES (+26 more)
 
 ### Community 65 - "Recherche globale — design"
 Cohesion: 0.13
@@ -712,28 +721,28 @@ Cohesion: 0.18
 Nodes (10): Global Constraints, Pont inventaire POS → Samtrackly — Implementation Plan, Self-Review (fait avant de vous remettre ce plan), Step 1: Écrire les tests (ils doivent tous échouer au départ — le fichier `samtrackly-inventaire.ts` n'existe pas encore), Step 3: Écrire l'implémentation, Task 1: Migration Samtrackly — colonne d'idempotence, Task 2: Helper DELETE dans `samtrackly-api.ts`, Task 3: Module pur `samtrackly-inventaire.ts` (TDD) (+2 more)
 
 ### Community 68 - "deductionsVerification.js"
-Cohesion: 0.10
-Nodes (26): sortir(), aujourdhui(), makeStyles(), VerificateurScreen(), changerResto(), chargerRestaurants(), chargerStock(), proposerDemandeExplication() (+18 more)
+Cohesion: 0.18
+Nodes (15): appliquerPlafond(), caissiersResponsables(), calculerDeductions(), chargerDeductions(), chiffrerComptage(), cleLot(), couvre(), enMinutes() (+7 more)
 
 ### Community 69 - "Nouvelle Trésorerie — prévisions, dette récente, charges post-payées"
 Cohesion: 0.09
 Nodes (22): Accès, Banque, espèces, coffre (étape 2), Création automatique (à l'ouverture de la Trésorerie, insertion des absents), Cycle de vie d'une charge à échéance, Données (`supabase_tresorerie_charges.sql`), Fond donné → « FC reçu » du point (03/10/2026), Livraison, Notifications (étape 5) (+14 more)
 
-### Community 70 - "fmt"
-Cohesion: 0.09
-Nodes (98): EN_RETARD, ListeDettes(), ListeDus(), ListeLoyers(), texteRetard(), TITRES_SAISIE, TresorerieAPayerScreen(), Bloc() (+90 more)
+### Community 70 - "aujourdhuiISO"
+Cohesion: 0.07
+Nodes (75): EN_RETARD, ListeDettes(), ListeDus(), ListeLoyers(), texteRetard(), TITRES_SAISIE, TresorerieAPayerScreen(), FormCotisation() (+67 more)
 
 ### Community 71 - "alertesStock.js"
-Cohesion: 0.14
-Nodes (28): anneeDe(), chiffrePour(), chiffresFete(), concerne(), corpsAlerte(), datesUtiles(), delaiEnClair(), DELAIS_ACCUEIL (+20 more)
+Cohesion: 0.13
+Nodes (29): AlertesStockAccueil(), anneeDe(), chiffrePour(), chiffresFete(), concerne(), corpsAlerte(), datesUtiles(), delaiEnClair() (+21 more)
 
 ### Community 72 - "AccueilManager.js"
-Cohesion: 0.19
-Nodes (13): AccueilManager(), BandeauPoints(), BandeauRH(), chargerContrats(), isoLocal(), makeStyles(), STATUTS, useEtatDuJour() (+5 more)
+Cohesion: 0.20
+Nodes (12): AccueilManager(), BandeauPoints(), BandeauRH(), isoLocal(), makeStyles(), STATUTS, useEtatDuJour(), etatPointHier() (+4 more)
 
-### Community 73 - "lib/historique.js"
-Cohesion: 0.24
-Nodes (13): anneesDisponibles(), dansPeriode(), dateDuSolde(), dettesRemboursees(), historiqueRestaurant(), loyersPayes(), moisDe(), mouvementsRestaurant() (+5 more)
+### Community 73 - "lib/supervision.js"
+Cohesion: 0.16
+Nodes (23): Travailleurs(), arrondi(), decaler(), estPorteSupervision(), explicationNote(), jourDe(), JOURS_PERIODE, JOURS_SANS_VISITE_ALERTE (+15 more)
 
 ### Community 74 - "rupturesStock.js"
 Cohesion: 0.27
@@ -752,8 +761,8 @@ Cohesion: 0.22
 Nodes (7): exampleDirPath, fs, oldDirs, path, readline, rl, root
 
 ### Community 78 - "journaliser"
-Cohesion: 0.07
-Nodes (83): enregistrer(), FormEntreeEspeces(), enregistrer(), confirmer(), FeuilleEncaissement(), confirmer(), FeuilleEmprunt(), enregistrer() (+75 more)
+Cohesion: 0.05
+Nodes (111): confirmerSuppression(), enregistrer(), FormEntreeEspeces(), enregistrer(), enregistrer(), FormVirement(), enregistrer(), remiseDuMouvement() (+103 more)
 
 ### Community 80 - "inventaires_shifts"
 Cohesion: 0.38
@@ -764,8 +773,8 @@ Cohesion: 0.29
 Nodes (5): admin, cors, GLOBAL_ROLES, RESTO_ROLES, Sub
 
 ### Community 82 - "sessionServeur.js"
-Cohesion: 0.20
-Nodes (20): aRafraichir(), avecJetons(), extraireSession(), lireStockage(), MARGE_RAFRAICHISSEMENT_S, refusDefinitif(), sansJetons(), session (+12 more)
+Cohesion: 0.23
+Nodes (18): aRafraichir(), avecJetons(), extraireSession(), lireStockage(), MARGE_RAFRAICHISSEMENT_S, refusDefinitif(), sansJetons(), session (+10 more)
 
 ### Community 84 - "Welcome to your Expo app 👋"
 Cohesion: 0.33
@@ -780,16 +789,16 @@ Cohesion: 0.50
 Nodes (4): { createClient }, fmt(), main(), supabase
 
 ### Community 87 - "SectionPaie.js"
-Cohesion: 0.36
-Nodes (8): CHAMPS, NUMERIQUES, SectionPaie(), texteAnciennete(), versTexte(), versValeur(), chargerBulletinsTravailleur(), montantsDuContrat()
+Cohesion: 0.21
+Nodes (15): CHAMPS, NUMERIQUES, SectionPaie(), enregistrer(), texteAnciennete(), versTexte(), versValeur(), avecMatricule() (+7 more)
 
-### Community 88 - "FormulaireGeneration"
-Cohesion: 0.24
-Nodes (14): editer(), decouperNom(), FormulaireGeneration(), changerType(), debutCDI(), baremePour(), CHAMPS_CONTRAT, CHAMPS_STAGE (+6 more)
+### Community 88 - "supervisionDb.js"
+Cohesion: 0.16
+Nodes (22): decider(), envoyerReponse(), brouillonLePlusRecent(), n(), noteVisite(), annulerTache(), annulerVisite(), cleBrouillon() (+14 more)
 
 ### Community 89 - "FicheTravailleur.js"
-Cohesion: 0.22
-Nodes (17): f(), FicheTravailleur(), badgeRapporte(), creerCarte(), libelleStatut(), nbJoursEntre(), TYPE_DOC_ICONS, chargerContratsTravailleur() (+9 more)
+Cohesion: 0.19
+Nodes (20): f(), FicheTravailleur(), badgeRapporte(), creerCarte(), libelleStatut(), nbJoursEntre(), TYPE_DOC_ICONS, chargerContratsTravailleur() (+12 more)
 
 ### Community 90 - "États de salaire et bulletins de paie — conception"
 Cohesion: 0.09
@@ -804,40 +813,40 @@ Cohesion: 0.14
 Nodes (17): corrections_stock_initial, egal(), id_correction(), inventaire_lignes, inventaires_shifts, journal_activite, points, sc (+9 more)
 
 ### Community 93 - "joursFeries.js"
-Cohesion: 0.18
-Nodes (23): FeuilleJoursFeries(), ajouter(), telecharger(), ajouterJoursFeries(), ajouterJours(), anneeParDefaut(), ANNEES_FERIES, CALCULEES (+15 more)
+Cohesion: 0.20
+Nodes (18): telecharger(), ajouterJours(), ANNEES_FERIES, CALCULEES, dateIcs(), datePaques(), DATES_LUNAIRES, echapperIcs() (+10 more)
 
 ### Community 94 - "vercel.json"
 Cohesion: 0.40
 Nodes (4): buildCommand, headers, outputDirectory, rewrites
 
 ### Community 100 - "modelesContrat.js"
-Cohesion: 0.16
-Nodes (28): accords(), blocFait(), blocsEmployeur(), blocsTravailleur(), CHAMPS_REQUIS, champsManquantsContrat(), construireContrat(), contratCddOuCdi() (+20 more)
+Cohesion: 0.09
+Nodes (42): ApercuContrat(), SERIF, t(), CACHET_CONTRAT_KAYAN, CACHET_CONTRAT_SAMER, cachetContrat(), LOGO_KAYAN, accords() (+34 more)
 
 ### Community 102 - "app/equipe.js"
-Cohesion: 0.17
-Nodes (27): EquipeScreen(), exporterExcel(), CLES_STATUT, compter(), compteurVide(), correspondRecherche(), dedupPresences(), feuillesExcel() (+19 more)
+Cohesion: 0.12
+Nodes (36): EquipeScreen(), exporterExcel(), ouvrirAjout(), ModalCalendrier(), OngletArchives(), Kpi(), OngletPresences(), PastilleStatut() (+28 more)
 
 ### Community 103 - "analyseMoisDb.js"
-Cohesion: 0.18
-Nodes (25): avecArrieresGroupe(), faitsDuMois(), fmtF(), joursDuMois(), lignesRestaurants(), moisPrecedentDe(), n(), pct() (+17 more)
+Cohesion: 0.27
+Nodes (19): avecArrieresGroupe(), faitsDuMois(), fmtF(), joursDuMois(), lignesRestaurants(), moisPrecedentDe(), n(), pct() (+11 more)
 
 ### Community 104 - "direction.js"
-Cohesion: 0.11
-Nodes (41): nomPartenaire(), TresorerieCoffreScreen(), annuler(), annulerUnEmprunt(), FeuilleChargeAPayer(), enregistrer(), FeuilleDepense(), ajouterPhoto() (+33 more)
+Cohesion: 0.12
+Nodes (40): nomPartenaire(), TresorerieCoffreScreen(), FeuilleChargeAPayer(), enregistrer(), FeuilleDepense(), choisirCategorie(), enregistrer(), fermer() (+32 more)
 
 ### Community 105 - "paie.js"
 Cohesion: 0.26
 Nodes (16): proposer(), anciennete(), calculerBulletin(), ent(), impotBrutITS(), PARAMETRES_DEFAUT, parametresEmployeur(), parametresPour() (+8 more)
 
 ### Community 106 - "fournisseursAdmin.js"
-Cohesion: 0.14
-Nodes (26): exporterExcel(), aujourdhui(), FeuilleFournisseurAdmin(), enregistrer(), poserDejaDu(), repasserNormal(), libelleMois(), champsEcheance() (+18 more)
+Cohesion: 0.11
+Nodes (31): chargerFournisseurs(), aujourdhui(), FeuilleFournisseurAdmin(), enregistrer(), poserDejaDu(), repasserNormal(), FeuilleMontantDu(), fmt() (+23 more)
 
 ### Community 107 - "creerNotification"
-Cohesion: 0.06
-Nodes (74): DemandesAdminScreen(), charger(), confirmerDeclin(), confirmerValidation(), demanderValidation(), estFinanciere(), executerAnnulation(), soumettreCreation() (+66 more)
+Cohesion: 0.07
+Nodes (64): DemandesAdminScreen(), charger(), confirmerDeclin(), confirmerValidation(), demanderValidation(), estFinanciere(), executerAnnulation(), soumettreCreation() (+56 more)
 
 ### Community 108 - "Global Constraints"
 Cohesion: 0.14
@@ -851,9 +860,9 @@ Nodes (14): 1. Données (migration `supabase_droits_anciens_travailleurs.sql`, i
 Cohesion: 0.14
 Nodes (13): 1. Données (migration `supabase_fournisseurs_administratifs.sql`, idempotente), 2. Création et modification, 3. Crédits fournisseurs, 4 bis. Montant dû sans échéance automatique, et retard de départ, 4. Déductions gérant, 5 bis. Payé par la direction, 5. Trésorerie, 6. Résultat net (règle corrigée le 12/10/2026) (+5 more)
 
-### Community 114 - "depensesSalairesShift"
-Cohesion: 0.13
-Nodes (22): chargerCumulDepensesShifts(), cumulShifts(), couleurEcart(), DETAIL_VIDE, DetailShiftCaissier(), fmt(), formatDate(), makeStyles() (+14 more)
+### Community 114 - "point-shift.js"
+Cohesion: 0.08
+Nodes (29): HEURES, LigneSaisie(), LigneSaisieSimple(), lireDraft(), makeStyles(), MINUTES, PhotoInput(), PointShiftScreen() (+21 more)
 
 ### Community 115 - "Global Constraints"
 Cohesion: 0.29
@@ -864,64 +873,64 @@ Cohesion: 0.21
 Nodes (10): styles, ParallaxScrollView(), Props, styles, styles, ThemedText(), ThemedTextProps, ThemedView() (+2 more)
 
 ### Community 118 - "chargesMois.js"
-Cohesion: 0.12
-Nodes (33): s, TauxSalarial(), categorieAncienne(), CATEGORIES, CATEGORIES_SERIE_RESULTAT, chargerChargesResultat(), fusionnerCharges(), fusionnerChargesResultat() (+25 more)
+Cohesion: 0.16
+Nodes (22): s, TauxSalarial(), categorieAncienne(), CATEGORIES, CATEGORIES_SERIE_RESULTAT, chargerChargesResultat(), fusionnerCharges(), fusionnerChargesResultat() (+14 more)
 
 ### Community 119 - "DemandesExplicationAdminScreen"
 Cohesion: 0.17
-Nodes (20): DemandesExplicationAdminScreen(), accepter(), basculerAjout(), basculerCoche(), charger(), choixDe(), confirmerRefus(), confirmerRelance() (+12 more)
+Nodes (21): DemandesExplicationAdminScreen(), accepter(), basculerAjout(), basculerCoche(), charger(), choixDe(), confirmerRefus(), confirmerRelance() (+13 more)
 
 ### Community 121 - "Export comptable SYSCOHADA — étape 2 : journal Banque et Trésorerie"
 Cohesion: 0.22
 Nodes (8): Architecture, But, Comptes ajoutés à `COMPTES`, Données (vérifiées, lecture seule), Décisions validées, Export comptable SYSCOHADA — étape 2 : journal Banque et Trésorerie, Tests, Écritures
 
 ### Community 122 - "carteTravailleur.js"
-Cohesion: 0.15
-Nodes (27): age(), ajouterMois(), assombrir(), CARTE_MM, carteEnCours(), dateFr(), esc(), estCDI() (+19 more)
+Cohesion: 0.16
+Nodes (24): age(), ajouterMois(), assombrir(), CARTE_MM, dateFr(), esc(), estCDI(), groupe() (+16 more)
 
 ### Community 126 - "miseAJourFiches.js"
-Cohesion: 0.13
-Nodes (39): FeuilleMiseAJourRH(), accepter(), ouvrirCorrection(), lisible(), aCompleter(), actif(), CHAMPS_CORRIGIBLES, CHAMPS_FUSION (+31 more)
+Cohesion: 0.06
+Nodes (77): EmbauchesScreen(), charger(), ouvrir(), prevenirTous(), relancer(), renderDemande(), ONGLETS, RecrutementScreen() (+69 more)
 
 ### Community 135 - "onedrive.js"
 Cohesion: 0.25
 Nodes (14): gererConnexionOneDrive(), base64urlEncode(), connecterOneDrive(), deconnecterOneDrive(), estatConnecte(), generateChallenge(), generateVerifier(), genererExcelPoint() (+6 more)
 
 ### Community 136 - "EcranDashboard.js"
-Cohesion: 0.06
-Nodes (44): Dashboard(), chargerCoutsB(), chargerCoutsGlobal(), CATEGORIES_FOOD, DashboardScreen(), beneficeToday(), calculerAlertes(), chargerCouts() (+36 more)
+Cohesion: 0.07
+Nodes (36): chargerCoutsB(), chargerCoutsGlobal(), CATEGORIES_FOOD, DashboardScreen(), beneficeToday(), calculerAlertes(), chargerCouts(), chargerCumulShifts() (+28 more)
 
 ### Community 152 - "accueil.js"
 Cohesion: 0.14
 Nodes (22): AccueilScreen(), activerPush(), makeStyles(), MenuCard(), useNotifications(), staggerDelay(), colonnesPour(), useLargeurCase() (+14 more)
 
-### Community 160 - "CalendrierPeriode"
-Cohesion: 0.49
-Nodes (8): CalendrierPeriode(), dernierJourMois(), deux(), joursEntre(), moisDeLaPeriode(), moisHorsBornes(), periodeMois(), toucherJour()
+### Community 160 - "ChampDate.js"
+Cohesion: 0.22
+Nodes (12): CalendrierPeriode(), ChampPeriode(), dateEnClair(), deux(), GrilleMois(), dernierJourMois(), deux(), joursEntre() (+4 more)
 
-### Community 161 - "RecapVerifications"
-Cohesion: 0.24
-Nodes (10): makeStyles(), RecapVerifications(), charger(), enregistrerCorrection(), onRefresh(), appliquerComptage(), colonneManquante(), corrigerComptage() (+2 more)
+### Community 161 - "supabase.js"
+Cohesion: 0.05
+Nodes (39): calcPreset(), CAT_ORDER, fmtDateCourt(), GestionStockScreen(), choisirPreset(), isoJour(), makeStyles(), PRESETS (+31 more)
 
 ### Community 163 - "Modales.js"
 Cohesion: 0.12
 Nodes (14): CHAMPS_IDENTITE, formDepuis(), formVide(), identiteDepuis(), ModalArchive(), ModalDroitsDus(), ModalFormTravailleur(), ajouterPapier() (+6 more)
 
-### Community 165 - "LitigesStockInitial.js"
-Cohesion: 0.26
-Nodes (10): creerStyles(), fcfa(), LIBELLES, LitigesStockInitial(), confirmer(), decider(), chargerLitigesStock(), deciderLitigeStock() (+2 more)
+### Community 165 - "correctionStockInitial.js"
+Cohesion: 0.12
+Nodes (22): CarteLitigeStock(), confirmer(), creerStyles(), fcfa(), jour(), creerStyles(), ListeLitigesStockADecider(), decider() (+14 more)
 
-### Community 170 - "avis-plateformes.js"
-Cohesion: 0.06
-Nodes (68): AvisPlateformes(), charger(), confirmerRattachement(), onRefresh(), Badge(), etoiles(), fmtDate(), makeStyles() (+60 more)
+### Community 170 - "reponsesAvis.js"
+Cohesion: 0.17
+Nodes (20): makeStyles(), ReponsesAvis(), charger(), decider(), texteDe(), avisARepondre(), detecterMotif(), LIBELLES_MOTIF (+12 more)
 
 ### Community 173 - "moteurAvis"
 Cohesion: 0.12
 Nodes (38): moteurAvis(), ajouterHeures(), appelGlovo(), appelYango(), attendreMessage(), avecReprise(), bandeau(), capturerRequeteYango() (+30 more)
 
-### Community 181 - "photoQueue.js"
-Cohesion: 0.26
-Nodes (13): uploadPhoto(), ecrireFile(), EMPLACEMENTS_PHOTO, enfilerPhoto(), lireFile(), nombrePhotosEnAttente(), nouveauJeton(), PENDING_PREFIX (+5 more)
+### Community 181 - "avis-plateformes.js"
+Cohesion: 0.25
+Nodes (19): AvisPlateformes(), Badge(), etoiles(), fmtDate(), makeStyles(), aUnCommentaire(), aUnMotif(), boutiquesARattacher() (+11 more)
 
 ### Community 186 - "inventaireGlobal.js"
 Cohesion: 0.17
@@ -941,15 +950,15 @@ Nodes (5): Global Constraints, Journal Banque et Trésorerie — plan de réalis
 
 ### Community 193 - "CreditsFournisseursScreen"
 Cohesion: 0.12
-Nodes (25): ajustementRpc(), avecSoldeHistorique(), CreditsFournisseursScreen(), charger(), chargerHistorique(), confirmerArchivage(), confirmerFixTous(), confirmerRemiseAZero() (+17 more)
+Nodes (24): ajustementRpc(), avecSoldeHistorique(), CreditsFournisseursScreen(), charger(), chargerHistorique(), confirmerArchivage(), confirmerFixTous(), confirmerRemiseAZero() (+16 more)
 
 ### Community 194 - "lib/administration.js"
-Cohesion: 0.05
-Nodes (85): FeuilleDossier(), enregistrer(), supprimer(), formDepuis(), HORIZON_DECLARATION, HORIZON_EXPIRATION, OngletAVenir(), rappelsEcran() (+77 more)
+Cohesion: 0.07
+Nodes (65): AdministrationScreen(), ONGLETS_FIXES, FeuilleDossier(), enregistrer(), formDepuis(), STATUTS, HORIZON_DECLARATION, HORIZON_EXPIRATION (+57 more)
 
 ### Community 195 - "useTheme"
-Cohesion: 0.04
-Nodes (86): BoutonVentesYango(), makeStyles(), ChoixDateScreen(), chargerDonneesPoint(), confirmer(), pointVientDuPOS(), makeStyles(), SECTION_CONFIG (+78 more)
+Cohesion: 0.05
+Nodes (62): BoutonAvis(), makeStyles(), BoutonVentesYango(), makeStyles(), ChoixDateScreen(), chargerDonneesPoint(), pointVientDuPOS(), makeStyles() (+54 more)
 
 ### Community 196 - "Global Constraints"
 Cohesion: 0.29
@@ -963,9 +972,9 @@ Nodes (9): Global Constraints, Point caissier — plan d'implémentation, Task 1
 Cohesion: 0.40
 Nodes (4): Answer, Outcome, Q: Pourquoi les photos des factures fournisseurs s'affichent dans Vérification mais pas dans Crédits fournisseurs ?, Source Nodes
 
-### Community 201 - "verification.js"
-Cohesion: 0.10
-Nodes (27): estTransactionGerant(), makeStyles(), STATUT_MACHINE, { width: SW }, styles, VignettePhotosFacture(), corrigerEntreeInventaire(), deciderEcartInventaire() (+19 more)
+### Community 201 - "superviseur.js"
+Cohesion: 0.18
+Nodes (20): ilYa(), isoJour(), SuperviseurScreen(), commencer(), BoutonVisite(), restaurantsVisitables(), tacheOuverte(), chargerAchats() (+12 more)
 
 ### Community 202 - "Q: Pourquoi les photos visibles dans Vérification restent absentes de l'historique Crédits fournisseurs sur localhost ?"
 Cohesion: 0.40
@@ -1028,12 +1037,12 @@ Cohesion: 0.18
 Nodes (10): Annulation, Besoin, Ce que fait un transfert de X F, Hors périmètre, Logique pure (testée), Migration, Rappel : d'où vient le fond, Remettre un fond de caisse négatif à 0 — design (+2 more)
 
 ### Community 222 - "pdfDocuments.js"
-Cohesion: 0.23
-Nodes (14): imprimerPdf(), exporter(), CACHET_SAMER, cachetPourResto(), marquePourResto(), MARQUES, texteIdentite(), coquille() (+6 more)
+Cohesion: 0.18
+Nodes (22): imprimerPdf(), imprimerSanction(), exporter(), CACHET_SAMER, cachetPourResto(), couleurPourResto(), LOGO_SAMER, marquePourResto() (+14 more)
 
 ### Community 223 - "litigeContacts.js"
-Cohesion: 0.21
-Nodes (16): choisirNombreContacts(), compterCommandesPOS(), compterContactsPOS(), DATE_DEBLOCAGE_CONTACTS_POS, entierPositif(), estRenseigne(), MOTIF_CONTACTS_POS_INCOHERENTS, MOTIF_CONTACTS_POS_INDISPONIBLES (+8 more)
+Cohesion: 0.08
+Nodes (39): sauvegarderCorrLitige(), sauvegarderCorrNbCommandes(), ouvrirPoint(), ouvrirPointParId(), sauvegarderCorrectionCommandes(), choisirNombreContacts(), compterCommandesPOS(), compterContactsPOS() (+31 more)
 
 ### Community 224 - "Global Constraints"
 Cohesion: 0.29
@@ -1048,8 +1057,8 @@ Cohesion: 0.11
 Nodes (46): formDepuisPoint(), makeStyles(), ModifierPointScreen(), afficherToast(), beneficeSC(), calculerVenteShift(), chargerDatesAvec(), chargerDepGerant() (+38 more)
 
 ### Community 229 - "login.js"
-Cohesion: 0.16
-Nodes (21): cleHorsLigne(), enregistrerHorsLigne(), entrerAvecBiometrie(), verifierHorsLigne(), ClavierCode(), controlerEnrolement(), activer(), aRefuse() (+13 more)
+Cohesion: 0.24
+Nodes (13): activerBiometrie(), entrerAvecBiometrie(), ClavierCode(), controlerEnrolement(), activer(), aRefuse(), estSupportee(), lireEnrolements() (+5 more)
 
 ### Community 230 - "public.stats_dashboard"
 Cohesion: 0.25
@@ -1063,13 +1072,13 @@ Nodes (3): public.kdo_services(), commande_items, commandes
 Cohesion: 0.20
 Nodes (9): Décisions, Déroulé, Erreurs (en français, sans code technique), Favori « Ventes Yango → Samtrackly » — conception (27/10/2026), Hors périmètre, Pièces, Pourquoi, Tests (`node:test`) (+1 more)
 
-### Community 235 - "livraisons.js"
-Cohesion: 0.26
-Nodes (9): LivraisonsScreen(), ajouterCommande(), sauvegarder(), sauvegarderEtQuitter(), supprimerCommande(), makeStyles(), VIDE, getCommandes() (+1 more)
+### Community 235 - "noteCaissier.js"
+Cohesion: 0.25
+Nodes (17): arrondi(), BAREME, bonusVentes(), calculerNotes(), critereCaisse(), critereClients(), critereContacts(), critereInventaire() (+9 more)
 
-### Community 236 - "basculePOS.js"
-Cohesion: 0.27
-Nodes (9): basculerRestaurant(), CarteBascule(), chargerComptesShifts(), compterShiftsParRestaurant(), diagnosticBascule(), ETAT_BASCULE, nombre(), SAMTRACKLY (+1 more)
+### Community 236 - "FicheRestaurant"
+Cohesion: 0.21
+Nodes (15): Classement(), charger(), texteJoursSansVisite(), FicheRestaurant(), achete(), annuler(), decider(), demanderExplication() (+7 more)
 
 ### Community 237 - "Trésorerie étape 3 — Nouvel accueil — Implementation Plan"
 Cohesion: 0.50
@@ -1083,9 +1092,9 @@ Nodes (10): Avis : heure de commande, caissier, écran Résumé — plan de réa
 Cohesion: 0.38
 Nodes (8): moteurRelais(), demarrer(), messageHttp(), plateformeDOrigine(), pluriel(), resumeCommandes(), resumeEnvoi(), resumeReponses()
 
-### Community 241 - "evenementsDb.js"
-Cohesion: 0.20
-Nodes (15): FeuilleEvenement(), enregistrer(), supprimer(), attacherLignes(), champsEvenement(), erreurEvenement(), avecDelai(), chargerAccesCalendrier() (+7 more)
+### Community 241 - "cotisations.js"
+Cohesion: 0.19
+Nodes (13): CATEGORIES_COTISABLES, CATEGORIES_COTISATIONS_AUTRES, chargeApresCotisation(), COMPTE_COTISATION_SALAIRE, COMPTE_COTISATIONS_AUTRES, cotisationPourCategorie(), estRemiseBanque(), LIBELLES_COTISATION (+5 more)
 
 ### Community 243 - "Correction et complément des fiches travailleurs par la RH — conception"
 Cohesion: 0.17
@@ -1109,19 +1118,19 @@ Nodes (9): Global Constraints, Remettre un fond négatif à 0 — plan d'implém
 
 ### Community 250 - "app/_layout.tsx"
 Cohesion: 0.16
-Nodes (14): InactivityGuard(), PUBLIC_ROUTES, SessionGuard(), ZoneSquelette(), verrouillerSession(), sauvegarderDonneesOperationnelles(), destinationApresDeverrouillage(), estInactif() (+6 more)
+Nodes (15): InactivityGuard(), PUBLIC_ROUTES, SessionGuard(), NetworkStatusBar(), styles, ZoneSquelette(), useNetwork(), destinationApresDeverrouillage() (+7 more)
 
 ### Community 251 - "equipeDb.js"
-Cohesion: 0.15
-Nodes (26): reactiver(), supprimer(), aplatirPoint(), archiverTravailleur(), CHAMPS_IDENTITE, champsIdentite(), champsJourRepos(), chargerArchives() (+18 more)
+Cohesion: 0.16
+Nodes (23): reactiver(), supprimer(), aplatirPoint(), archiverTravailleur(), CHAMPS_IDENTITE, champsIdentite(), champsJourRepos(), chargerArchives() (+15 more)
 
 ### Community 252 - "Accueil gérant modernisé — conception"
 Cohesion: 0.18
 Nodes (10): 1. Bandeau du jour (son restaurant), 2. Accès direct, 3. Bandeaux dépliants, 4. Technique, Accueil gérant modernisé — conception, Ce qui est décidé, Couleurs, Hors périmètre (+2 more)
 
-### Community 253 - "Avatar.js"
-Cohesion: 0.13
-Nodes (24): OngletACompleter(), VIDES, ETATS, OngletMiseAJour(), Avatar(), couleurResto(), ModalCalendrier(), OngletArchives() (+16 more)
+### Community 253 - "OngletTravailleurs.js"
+Cohesion: 0.29
+Nodes (8): OngletDashboard(), OngletSalaires(), CarteTravailleur(), OngletTravailleurs(), couleurTaux(), fmt(), STATUTS, JOURS_COURTS
 
 ### Community 254 - "Global Constraints"
 Cohesion: 0.22
@@ -1132,8 +1141,8 @@ Cohesion: 0.22
 Nodes (8): Global Constraints, Page de connexion modernisée — plan d'implémentation, Task 1: Règles « téléphone reconnu » (logique pure), Task 2: Thème et briques visuelles communes, Task 3: Écran d'accueil (comptes Face ID + restaurants), Task 4: « Qui êtes-vous ? » en grille d'avatars, Task 5: Clavier du code (touche 🔐) et proposition Face ID, Task 6: Brancher `app/login.js` sur les nouveaux écrans
 
 ### Community 258 - "NotificationsProvider"
-Cohesion: 0.25
-Nodes (10): notifALien(), NotificationsProvider(), fermerPanel(), marquerExplicationReglee(), marquerUneCommeLue(), naviguerDepuisNotif(), ouvrirAvisEnRetard(), ouvrirExplicationEnRetard() (+2 more)
+Cohesion: 0.22
+Nodes (14): notifALien(), NotificationsProvider(), charger(), chargerAvisEnRetard(), chargerExplicationsEnRetard(), fermerPanel(), marquerExplicationReglee(), marquerUneCommeLue() (+6 more)
 
 ### Community 260 - "Mise à jour des fiches par les gérants et contrat pour tous — conception"
 Cohesion: 0.12
@@ -1143,9 +1152,9 @@ Nodes (15): 10. Erreurs, 11. Tests (node:test, `lib/miseAJourFiches.test.mjs`), 
 Cohesion: 0.15
 Nodes (12): Fichiers, Global Constraints, Groupes de restaurants, arriérés CNPS et import des anciens travailleurs — plan d'implémentation, Identifiants (lus en base le 22/10), Task 1 : Migration des groupes, Task 2 : Rattachement restaurant ou groupe (logique pure), Task 3 : Écrans — afficher et créer les fiches de groupe, Task 4 : Résultat net « tous restaurants » (+4 more)
 
-### Community 264 - "lib/corbeille.js"
-Cohesion: 0.15
-Nodes (21): CorbeilleScreen(), charger(), restaurer(), decrireContenu(), formatDatePoint(), formatHeure(), makeStyles(), chargerShiftsGerant() (+13 more)
+### Community 264 - "modifier-point.js"
+Cohesion: 0.11
+Nodes (29): CorbeilleScreen(), charger(), restaurer(), decrireContenu(), formatDatePoint(), formatHeure(), makeStyles(), CATS_DEPENSES (+21 more)
 
 ### Community 268 - "Carte des fichiers"
 Cohesion: 0.12
@@ -1176,12 +1185,12 @@ Cohesion: 0.13
 Nodes (14): 1. Récupération — même favori que les avis, 2. Correspondances de plats, 3. Calcul — à chaque clic du favori, 4. Enregistrement, 5. Erreurs et cas limites, 6. Tests (node:test, `lib/*.test.mjs`), Ajustements retenus au moment du plan (09/10), But (+6 more)
 
 ### Community 282 - "litiges.js"
-Cohesion: 0.08
-Nodes (52): CANAUX_AVIS, getPlage(), chargerEcartContacts(), chargerEcarts(), chargerTousRestaurants(), sauvegarderCorrLitige(), sauvegarderCorrNbCommandes(), makeStyles() (+44 more)
+Cohesion: 0.10
+Nodes (42): CANAUX_AVIS, getPlage(), chargerEcartContacts(), chargerEcarts(), makeStyles(), ONGLETS, PERIODES, PRODUIT_TO_CAT (+34 more)
 
 ### Community 283 - "droitsAnciensTravailleurs.js"
 Cohesion: 0.15
-Nodes (25): archiver(), enregistrerDroits(), FeuilleDroit(), enregistrer(), ecritureAjustementCredit(), dateFR(), droitsPourPrevisions(), estAncienneFicheGlobale() (+17 more)
+Nodes (25): exporterExcel(), archiver(), enregistrerDroits(), FeuilleDroit(), enregistrer(), dateFR(), droitsPourPrevisions(), estAncienneFicheGlobale() (+17 more)
 
 ### Community 284 - "supabase_supervision.sql"
 Cohesion: 0.38
@@ -1212,8 +1221,8 @@ Cohesion: 0.09
 Nodes (39): chargerMoisEnCours(), buildRapport(), fmt(), formatDateFr(), FORMATS, getDimanche(), getLundi(), makeStyles() (+31 more)
 
 ### Community 298 - "api.js"
-Cohesion: 0.11
-Nodes (39): choisir(), restaurerPresencesDuJour(), getFournisseurs(), getOrCreatePoint(), getPresences(), getRestaurants(), getSuperviseursPossibles(), getTravailleurs() (+31 more)
+Cohesion: 0.12
+Nodes (39): destinataires(), verifierAlertesTresorerie(), getFournisseurs(), getOrCreatePoint(), getRestaurants(), getTravailleurs(), getUtilisateurs(), getUtilisateursGlobaux() (+31 more)
 
 ### Community 299 - "supabase_fournisseurs_administratifs.sql"
 Cohesion: 0.31
@@ -1244,20 +1253,20 @@ Cohesion: 0.15
 Nodes (12): Carte des fichiers, Global Constraints, Mise à jour des fiches par les gérants et contrat pour tous — plan, Task 1: Migration + logique pure, Task 2: Écritures en base, Task 3: Formulaire du gérant en mode « mise à jour », Task 4: Onglet gérant « Mettre à jour mon équipe », Task 5: Validation RH (avant → après) (+4 more)
 
 ### Community 306 - "etatSalaire.js"
-Cohesion: 0.18
-Nodes (22): avecMatricule(), bornesMois(), CHAMPS_FICHE, CODES_CNPS, CODES_IMPOTS, construireEtat(), cotisationsBulletin(), datesEntre() (+14 more)
+Cohesion: 0.19
+Nodes (20): bornesMois(), CHAMPS_FICHE, CODES_CNPS, CODES_IMPOTS, construireEtat(), cotisationsBulletin(), datesEntre(), ELEMENTS_VARIABLES (+12 more)
 
 ### Community 307 - "litigesResume.js"
 Cohesion: 0.44
 Nodes (6): CATEGORIES_LITIGES, lignesNominatives(), n(), restoSansLitige(), resumeLitiges(), totauxParCaissier()
 
-### Community 308 - "LigneEvenement.js"
-Cohesion: 0.33
-Nodes (7): ICONES, LigneDate(), libelle(), LigneEvenement(), libelleJour(), pluriel(), texteAnnees()
+### Community 308 - "appreciation"
+Cohesion: 0.17
+Nodes (9): appreciation(), compacter(), lignesNotesPOS(), NOTE, periodes, SITE, USERS, admin (+1 more)
 
 ### Community 309 - "choisirPhoto"
-Cohesion: 0.22
-Nodes (15): executer(), ajouterPhotoRespAuto(), executer(), gererPhotoRegul(), executer(), choisirPhotoProfil(), choisirPhotoResto(), ajouterPhoto() (+7 more)
+Cohesion: 0.17
+Nodes (20): executer(), ajouterPhotoRespAuto(), executer(), gererPhotoRegul(), executer(), ajouterDocument(), choisirPhotoProfil(), choisirPhotoResto() (+12 more)
 
 ### Community 310 - "Jours fériés ivoiriens et alertes de stock — conception"
 Cohesion: 0.12
@@ -1279,21 +1288,21 @@ Nodes (9): Global Constraints, Réponses aux avis Glovo — plan de mise en œuv
 Cohesion: 0.13
 Nodes (14): 10. Alertes de fin de contrat, 11. Données (une migration, à passer à la main), 12. Tests (node:test, `lib/*.test.mjs`), 13. Hors périmètre (lot suivant), 1. Objectif, 2. Rôles, 3. Demande de nouveau travailleur (gérant), 4. Validation (RH / manager) (+6 more)
 
-### Community 315 - "supervisionDb.js"
-Cohesion: 0.05
-Nodes (122): ilYa(), isoJour(), SuperviseurScreen(), commencer(), ADMIN, BoutonVisite(), Classement(), CRITERE_VIDE (+114 more)
+### Community 315 - "VisiteEnCours.js"
+Cohesion: 0.13
+Nodes (30): ADMIN, DetailVisite(), ChampPhoto(), couleurNote(), dateCourte(), dateHeure(), Etoiles(), PastilleNote() (+22 more)
 
-### Community 316 - "RecapPointScreen"
-Cohesion: 0.15
-Nodes (21): calcVariation(), getDateMoisPrecedent(), getDateSemainePrecedente(), insererSansPerte(), makeStyles(), RecapPointScreen(), beneficeSCCalc(), chargerComparaison() (+13 more)
+### Community 316 - "recap-point.js"
+Cohesion: 0.08
+Nodes (34): calcVariation(), getDateMoisPrecedent(), getDateSemainePrecedente(), insererSansPerte(), makeStyles(), RecapPointScreen(), beneficeSCCalc(), chargerComparaison() (+26 more)
 
-### Community 317 - "pdfBulletin.js"
-Cohesion: 0.23
-Nodes (15): dateCourte(), dessinerBulletin(), documentBulletins(), enregistrerPdf(), lignesTableau(), moisLong(), nb(), NOMS_MOIS (+7 more)
+### Community 317 - "VisiteEnCours"
+Cohesion: 0.16
+Nodes (11): Grille(), enregistrer(), isoJour(), VisiteEnCours(), abandonner(), seDeconnecter(), manquesVisite(), chargerCriteres() (+3 more)
 
 ### Community 318 - "BandeauGerant.js"
-Cohesion: 0.26
-Nodes (8): BandeauGerant(), BlocObjectif(), fcfa(), titreObjectif(), Indicateur(), AlertesStockAccueil(), Survol(), niveauRythme()
+Cohesion: 0.29
+Nodes (8): BandeauGerant(), BlocObjectif(), fcfa(), titreObjectif(), Indicateur(), couleurJauge(), Jauge(), niveauRythme()
 
 ### Community 320 - "Fichiers"
 Cohesion: 0.17
@@ -1303,13 +1312,13 @@ Nodes (11): Droits des anciens travailleurs — plan de réalisation, Fichiers, 
 Cohesion: 0.40
 Nodes (4): plugins, ExternalLink(), Props, expo-web-browser
 
-### Community 322 - "manquantsSaisie.js"
-Cohesion: 0.36
-Nodes (10): OngletFournisseurs(), facturesGerantSansPhoto(), fmt(), manquantsDeductions(), manquantsVentes(), nombre(), PHOTOS, photosManquantesVentes() (+2 more)
+### Community 322 - "avisResume.js"
+Cohesion: 0.30
+Nodes (11): classifierAvis(), bonsAvisAttribues(), caissierDeLAvis(), classementCaissiers(), decalerJour(), liste(), periodePrecedente(), PERIODES_AVIS (+3 more)
 
-### Community 323 - "fondTresorerieDb.js"
-Cohesion: 0.36
-Nodes (6): fondPourPoint(), n(), fond(), chargerFondTresorerie(), rattacherFondAuPoint(), useFondTresorerie()
+### Community 323 - "avisPlateformesDb.js"
+Cohesion: 0.23
+Nodes (12): charger(), confirmerRattachement(), onRefresh(), MONTANT_AVIS_MAUVAIS, PLATEFORMES, chargerAvis(), chargerAvisNonRattaches(), chargerLitigesDesAvis() (+4 more)
 
 ### Community 325 - "extra"
 Cohesion: 0.29
@@ -1327,13 +1336,17 @@ Nodes (3): public.mesures_vitesse, public, public.restaurants
 Cohesion: 0.20
 Nodes (9): Cotisations reçues dans Banque — plan d'exécution, Global Constraints, Task 1 : migration `supabase_cotisations_banque.sql`, Task 2 : `lib/cotisations.js` (pur, testé), Task 3 : `lib/chargesMois.js`, Task 4 : `lib/tresorerieDb.js`, Task 5 : `app/tresorerie-banque.js`, Task 6 : saisie du mois + détail d'une charge (+1 more)
 
+### Community 332 - "Litiges de stock initial visibles d'un jour sur l'autre — conception"
+Cohesion: 0.15
+Nodes (12): 1. Liste « Litiges de stock initial à décider » en haut de Vérification, 2. Pastille « À revoir » sur un point déjà vérifié, 3. Avertissement avant « Confirmer la vérification », 4. Libellés, 5. Notification quand un litige arrive sur un point déjà vérifié, Ce qui change, Déploiement, Hors périmètre (+4 more)
+
 ### Community 336 - "demandes_travailleurs"
 Cohesion: 0.40
 Nodes (4): baremes_postes, demandes_travailleurs, restaurants, travailleurs
 
-### Community 337 - "DocumentsScreen"
-Cohesion: 0.23
-Nodes (8): DocumentsScreen(), chargerDocuments(), resetForm(), sauvegarder(), supprimerDoc(), vignette(), formatDate(), sansAccents()
+### Community 337 - "documents.js"
+Cohesion: 0.21
+Nodes (9): DocumentsScreen(), chargerDocuments(), resetForm(), sauvegarder(), supprimerDoc(), vignette(), FORM_VIDE, formatDate() (+1 more)
 
 ### Community 339 - "groupesAccueil.js"
 Cohesion: 0.16
@@ -1391,21 +1404,21 @@ Nodes (4): public.lecture_seule_import_sheets, public.lecture_seule_import_sheet
 Cohesion: 0.29
 Nodes (6): articles, categories, public.stats_plats(), commande_items, commandes, restaurants
 
-### Community 370 - "shiftsAJour.js"
-Cohesion: 0.29
-Nodes (6): CHAMPS, shiftsOntChange(), signature(), s1, s2, s3
+### Community 370 - "periodeComparee.js"
+Cohesion: 0.41
+Nodes (11): bandeauDeuxPeriodes(), estMoisEntier(), libelleDuree(), libelleJour(), libellePeriode(), MOIS_COURT, moisCouverts(), nombreDeJours() (+3 more)
 
-### Community 371 - "app/bouton-avis.js"
-Cohesion: 0.24
-Nodes (10): BoutonAvis(), makeStyles(), construireFavori(), secretValide(), fixturesGlovo, fixturesYango, MAINTENANT, moteurAvis (+2 more)
+### Community 371 - "statsPOSDb.js"
+Cohesion: 0.31
+Nodes (11): appelerPOS(), appelerPOSDirect(), appelerPOSServeur(), chargerKdoServices(), chargerPlatsPOS(), chargerPlatsServices(), chargerStatsPOS(), chargerVentesParService() (+3 more)
 
 ### Community 372 - "public.verifier_carte"
 Cohesion: 0.60
 Nodes (4): public.cartes_travailleurs, public.verifier_carte(), public.restaurants, public.travailleurs
 
-### Community 374 - "erreursLisibles.js"
-Cohesion: 0.47
-Nodes (5): CAUSES, expliquerErreur(), messageCourt(), QUOI, regrouperErreurs()
+### Community 374 - "app/journal.js"
+Cohesion: 0.14
+Nodes (20): CLES_MONTANT, EntryRow(), ErreurRow(), FILTRES, formatHeure(), formatRelative(), formatValeur(), JournalScreen() (+12 more)
 
 ### Community 378 - "Global Constraints"
 Cohesion: 0.29
@@ -1415,9 +1428,9 @@ Nodes (6): Calendrier : toutes les dates — plan d'implémentation, Global Cons
 Cohesion: 0.32
 Nodes (11): assemblerBulletin(), congesBulletin(), cumulsAnnee(), moisDe(), n(), repriseApplicable(), base, fiche (+3 more)
 
-### Community 381 - "chargerTousTravailleurs"
-Cohesion: 0.50
-Nodes (5): charger(), ouvrirAjout(), charger(), chargerDemandes(), chargerTousTravailleurs()
+### Community 381 - "statsPOSRequete.js"
+Cohesion: 0.19
+Nodes (7): FONCTIONS_STATS_POS, MAX_SERVICES, validerRequeteStats(), admin, cors, pos, sansStockage
 
 ### Community 389 - "supabase_paie.sql"
 Cohesion: 0.25
@@ -1444,8 +1457,8 @@ Cohesion: 0.42
 Nodes (9): renderResponsablePicker(), cleNom(), clePersonne(), detailApresChoix(), estChoisi(), groupePoste(), GROUPES, personnesParGroupe() (+1 more)
 
 ### Community 398 - "exportJournalCaisse.js"
-Cohesion: 0.05
-Nodes (73): chargerClotures(), chargerPointsDuMois(), ClotureMoisScreen(), cloturer(), exporter(), rouvrir(), formatQuand(), makeStyles() (+65 more)
+Cohesion: 0.06
+Nodes (66): bornesMois(), cleMois(), deux(), etatMois(), jour(), joursDuMois(), listeMois(), moisTermine() (+58 more)
 
 ### Community 399 - "hierAccueil.js"
 Cohesion: 0.42
@@ -1456,8 +1469,8 @@ Cohesion: 0.27
 Nodes (17): analyserGroupe(), analyserResto(), arrondir(), entreeResto(), fmt(), fmtM(), indicateursPOS(), margeBrute() (+9 more)
 
 ### Community 402 - "DepensesScreen"
-Cohesion: 0.10
-Nodes (18): DepensesScreen(), ajouterLigne(), enregistrer(), saveDepensesGerant(), setLibelle(), setMontant(), supprimerLigne(), totalCategorie() (+10 more)
+Cohesion: 0.14
+Nodes (14): CATEGORIES, DepensesScreen(), ajouterLigne(), chargerCumulDepensesShifts(), enregistrer(), saveDepensesGerant(), setLibelle(), setMontant() (+6 more)
 
 ### Community 403 - "Bannière Comptabilité — plan de réalisation"
 Cohesion: 0.50
@@ -1483,21 +1496,21 @@ Nodes (4): demandes_explication, restaurants, travailleurs, utilisateurs
 Cohesion: 0.25
 Nodes (7): Global Constraints, Jours fériés ivoiriens et alertes de stock — plan d'implémentation, Task 1 : liste des jours fériés et fichier `.ics`, Task 2 : logique des alertes de stock, Task 3 : migration, base, formulaire et feuille des jours fériés, Task 4 : alerte de stock sur l'accueil, Task 5 : notification quotidienne et vérification finale
 
-### Community 414 - "uploadFichier"
-Cohesion: 0.67
-Nodes (3): joindrePdf(), uploadFichier(), uploaderFichier()
+### Community 414 - "Demande d'explication — photo et sanction à la réponse récupérée"
+Cohesion: 0.17
+Nodes (11): 1. Fenêtre « Réponse récupérée » (app/demandes-explication-admin.js), 2. Après confirmation, 3. Données — migration `supabase_explication_sanction.sql` (Samtrackly, rejouable), 4. Lettre de sanction — `lib/pdfSanction.js`, 5. Retenue sur la paie, 6. Écran Présences (`app/presences.js`), 7. Tests (`node:test`), But (+3 more)
 
-### Community 415 - "suppressionCompte.js"
-Cohesion: 0.48
-Nodes (5): element(), ELEMENTS, estContrainteHistorique(), expliquerEchecSuppression(), texteErreur()
+### Community 415 - "decodeurTexteLatin1.js"
+Cohesion: 0.18
+Nodes (5): connaitLatin1(), DecodeurLatin1, installerDecodeurLatin1(), LIBELLES_LATIN1, TextDecoderExpo
 
 ### Community 416 - "public.plats_services"
 Cohesion: 0.50
 Nodes (3): public.plats_services(), commande_items, commandes
 
 ### Community 418 - "joursRepos.js"
-Cohesion: 0.19
-Nodes (13): analyserEquipe(), analyserJourRepos(), FENETRE_JOURS, fenetreAnalyse(), iso(), jourIso(), JOURS_COURTS, JOURS_SEMAINE (+5 more)
+Cohesion: 0.21
+Nodes (12): analyserEquipe(), analyserJourRepos(), FENETRE_JOURS, fenetreAnalyse(), iso(), jourIso(), JOURS_SEMAINE, MIN_SEMAINES (+4 more)
 
 ### Community 419 - "session/index.ts"
 Cohesion: 0.27
@@ -1515,17 +1528,29 @@ Nodes (6): commandes_plateformes, correspondances_plats, journees_litiges_platef
 Cohesion: 0.33
 Nodes (5): Clôture du mois — plan de réalisation, Global Constraints, Task 1: Logique pure `lib/clotureMois.js`, Task 2: Verrou SQL `supabase_cloture_mois.sql`, Task 3: Écran, tuile et bannière
 
-### Community 428 - "FeuilleLigne"
-Cohesion: 0.67
-Nodes (4): entier(), F(), FeuilleLigne(), valider()
+### Community 427 - "supabase_litiges_stock_initial_liste.sql"
+Cohesion: 0.23
+Nodes (10): public.admin_push_tokens, public.corrections_stock_initial, public.corrections_stock_initial_du_point(), public.litiges_stock_initial_a_decider(), public._montants_correction_stock(), public._notifier_litige_point_verifie(), public.inventaire_lignes, public.inventaires_shifts (+2 more)
 
-### Community 429 - "offlineQueue.js"
-Cohesion: 0.19
-Nodes (15): NetworkStatusBar(), styles, NetworkContext, NetworkProvider(), useNetwork(), setOnlineStatus(), clearIdMappings(), generateId() (+7 more)
+### Community 428 - "VerificateurScreen"
+Cohesion: 0.29
+Nodes (8): aujourdhui(), makeStyles(), VerificateurScreen(), changerResto(), chargerRestaurants(), chargerStock(), proposerDemandeExplication(), valider()
+
+### Community 429 - "photoQueue.js"
+Cohesion: 0.13
+Nodes (26): NetworkContext, NetworkProvider(), uploadPhoto(), setOnlineStatus(), clearIdMappings(), generateId(), getIdMappings(), getQueue() (+18 more)
+
+### Community 430 - "Global Constraints"
+Cohesion: 0.20
+Nodes (9): Global Constraints, Photo et sanction à la réponse récupérée — plan de mise en œuvre, Task 1: Migration SQL, Task 2: `lib/sanctions.js` — liste, vérification, libellés, jours de mise à pied, Task 3: Retenue de la mise à pied sur la paie, Task 4: Lettre de sanction (texte pur + PDF), Task 5: Fenêtre « Réponse récupérée » avec photo et sanction (direction / RH), Task 6: Carte commune et écran du gérant (+1 more)
 
 ### Community 431 - "tresorerie_cotisations_recues"
 Cohesion: 0.40
 Nodes (4): fournisseurs, restaurants, transactions_fournisseurs, tresorerie_cotisations_recues
+
+### Community 432 - "ResumeAvis.js"
+Cohesion: 0.36
+Nodes (6): fcfa(), Fleche(), makeStyles(), ResumeAvis(), virgule(), evolution()
 
 ### Community 433 - "supabase_tresorerie_alertes.sql"
 Cohesion: 0.50
@@ -1539,17 +1564,21 @@ Nodes (3): restaurants, tresorerie_charges_fixes, tresorerie_echeances
 Cohesion: 0.50
 Nodes (3): restaurants, utilisateurs, verifications_stock
 
-### Community 436 - "miniature"
-Cohesion: 0.26
-Nodes (8): SelectMultipleRestaurants(), SelectRestaurant(), Fichiers(), ajouter(), envoyerPdf(), miniature(), sourceVignette(), TAILLE_VIGNETTE
+### Community 436 - "codes.js"
+Cohesion: 0.42
+Nodes (7): empreinteTexte(), codeTropSimple(), empreinteHorsLigne(), libelleAttente(), LONGUEUR_NOUVEAU_CODE, longueurCode(), problemeNouveauCode()
+
+### Community 437 - "noteCaissierCharge.js"
+Cohesion: 0.44
+Nodes (7): JOURS_PERIODE, chargerEtCalculerNotes(), decaler(), iso(), periodesNote(), toutes(), chargerNotesCaissiers()
 
 ### Community 440 - "Export comptable SYSCOHADA — étape 1 : journal de Caisse des restaurants"
 Cohesion: 0.18
 Nodes (10): Architecture, But, Ce que disent les données (vérifié sur octobre 2026, lecture seule), Décisions validées, Export comptable SYSCOHADA — étape 1 : journal de Caisse des restaurants, Fichier Excel, Hors de cette étape, Plan de comptes proposé (SYSCOHADA révisé — à valider par le cabinet) (+2 more)
 
-### Community 441 - "creditsFournisseurs.js"
-Cohesion: 0.26
-Nodes (13): chargerMois(), agregerMouvementsMensuels(), photoConsultable(), restaurerPhotosFacturesDepuisPoints(), SOURCE_IMPORT_SHEETS, ajouterPhotoSaisie(), colonnesPhotos(), dedoublonner() (+5 more)
+### Community 441 - "credits-fournisseurs.js"
+Cohesion: 0.14
+Nodes (24): chargerMois(), PhotoJustificatif(), styles, styles, VignettePhotosFacture(), styles, VisionneusePhotos(), agregerMouvementsMensuels() (+16 more)
 
 ### Community 442 - "brouillonGerant.js"
 Cohesion: 0.24
@@ -1560,16 +1589,20 @@ Cohesion: 0.30
 Nodes (10): CLE_ETAT_ADMINISTRATION, construireEtatAdministration(), estDuSalairesAdministration(), LIBELLE_SALAIRES_ADMINISTRATION, ligneAdministration(), n(), RESTO_ADMINISTRATION, saisiesAdministration() (+2 more)
 
 ### Community 444 - "salaires.js"
-Cohesion: 0.22
-Nodes (14): decaler(), F(), moisParDefaut(), SalairesScreen(), charger(), STATUTS_ETAT, agir(), charger() (+6 more)
+Cohesion: 0.21
+Nodes (15): decaler(), F(), moisParDefaut(), SalairesScreen(), charger(), STATUTS_ETAT, agir(), charger() (+7 more)
 
 ### Community 445 - "parametres.js"
-Cohesion: 0.21
-Nodes (14): SECTIONS, FormulaireTravailleur(), normaliserPoste(), POSTES, migrerIdsTuiles(), ACCES_DEFAUT, chargerAccesConfig(), enregistrerAccesRole() (+6 more)
+Cohesion: 0.09
+Nodes (29): makeStyles(), sauvegarderRole(), SECTIONS, supprimer(), FormulaireTravailleur(), normaliserPoste(), POSTES, compterShiftsParRestaurant() (+21 more)
 
 ### Community 446 - "stats-caissiers.js"
-Cohesion: 0.06
-Nodes (58): couleurTon(), CRITERES, DetailLigne(), EcartBadge(), EcartDetail(), FicheCaissier(), fmt(), fmtNote() (+50 more)
+Cohesion: 0.15
+Nodes (25): couleurTon(), CRITERES, DetailLigne(), EcartBadge(), EcartDetail(), FicheCaissier(), fmt(), fmtNote() (+17 more)
+
+### Community 447 - "Global Constraints"
+Cohesion: 0.25
+Nodes (7): Global Constraints, Litiges de stock initial d'un jour sur l'autre — plan d'implémentation, Task 1: Logique pure — libellés, regroupement par point, avertissement, Task 2: Script SQL — liste par restaurant, statut_pos, notification, Task 3: Carte partagée, liste « à décider » et libellés, Task 4: Brancher dans Vérification — liste, « À revoir », avertissement, Task 5: Passage du SQL et mémoire
 
 ### Community 448 - "rapportDirection.js"
 Cohesion: 0.27
@@ -1591,6 +1624,10 @@ Nodes (5): Global Constraints, Journal de Paie — plan de réalisation, Task 1:
 Cohesion: 0.14
 Nodes (17): salaires_du_lignes, salaires_paiement_supprime(), salaires_paiements_lignes, salaires_repartir_deja_paye(), salaires_reste_ligne(), salaires_verifier_selection(), etats_salaire, travailleurs (+9 more)
 
+### Community 453 - "codesDb.js"
+Cohesion: 0.60
+Nodes (5): appeler(), changerMonCode(), codesUtilisateurs(), connexionUtilisateur(), enregistrerUtilisateur()
+
 ### Community 460 - "Espace Administration"
 Cohesion: 0.29
 Nodes (6): Décisions, Espace Administration, Fichiers, Notifications, Écran `app/administration.js`, Étape 2 : salariés de l'administration
@@ -1604,8 +1641,8 @@ Cohesion: 0.33
 Nodes (6): admin_contacts, admin_echeances, admin_echeances_faites, admin_elements, admin_rappels_envoyes, restaurants
 
 ### Community 464 - "LoginScreen"
-Cohesion: 0.17
-Nodes (21): LoginScreen(), activerBiometrie(), appuyerChiffre(), apresCodeJuste(), chargerUtilisateursGlobaux(), choisirUtilisateur(), enrolementsDe(), ouvrirPorteSupervision() (+13 more)
+Cohesion: 0.15
+Nodes (22): cleHorsLigne(), enregistrerHorsLigne(), LoginScreen(), appuyerChiffre(), apresCodeJuste(), chargerUtilisateurs(), chargerUtilisateursGlobaux(), choisirUtilisateur() (+14 more)
 
 ### Community 465 - "deplacementShift.test.mjs"
 Cohesion: 0.33
@@ -1624,24 +1661,24 @@ Cohesion: 0.40
 Nodes (4): Constat du 29/11, Fonctionnement, Salaires à payer, travailleur par travailleur, Technique
 
 ## Knowledge Gaps
-- **1477 isolated node(s):** `name`, `slug`, `version`, `orientation`, `icon` (+1472 more)
+- **1521 isolated node(s):** `name`, `slug`, `version`, `orientation`, `icon` (+1516 more)
   These have ≤1 connection - possible missing edges or undocumented components.
-- **108 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
+- **110 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
-- **Why does `useApp()` connect `useTheme` to `InventaireScreen`, `lib/contrats.js`, `BrouillonsFournisseursScreen`, `NotificationsProvider`, `ContactsScreen`, `lib/corbeille.js`, `VerificationScreen`, `recherche.js`, `EcranDashboard.js`, `exportJournalCaisse.js`, `litigesPlateformes.js`, `LitigesScreen`, `EcranModerne.js`, `DepensesScreen`, `accesCalendrier.js`, `DashboardGlobalScreen`, `accueil.js`, `VentesScreen`, `app/evenements.js`, `litiges.js`, `ParametresScreen`, `PointShiftScreen`, `RecapVerifications`, `point-caissier.js`, `FournisseursScreen`, `avis-plateformes.js`, `deductions-gerant.js`, `miseAJourFichesDb.js`, `CorrectionPointScreen`, `dashboard-global.js`, `supervisionDb.js`, `RecapPointScreen`, `parametres.js`, `salaires.js`, `stats-caissiers.js`, `CreditsFournisseursScreen`, `deductionsVerification.js`, `fmt`, `verification.js`, `LoginScreen`, `DocumentsScreen`, `FicheTravailleur.js`, `DeductionsGerantScreen`, `ModifierPointScreen`, `login.js`, `app/equipe.js`, `creerNotification`, `livraisons.js`, `app/bouton-avis.js`, `DemandesExplicationAdminScreen`, `app/_layout.tsx`?**
-  _High betweenness centrality (0.089) - this node is a cross-community bridge._
-- **Why does `useTheme()` connect `useTheme` to `InventaireScreen`, `BrouillonsFournisseursScreen`, `lib/corbeille.js`, `EcranDashboard.js`, `recherche.js`, `VerificationScreen`, `exportJournalCaisse.js`, `litigesPlateformes.js`, `LitigesScreen`, `DepensesScreen`, `EcranModerne.js`, `DashboardGlobalScreen`, `accueil.js`, `litiges.js`, `ParametresScreen`, `PointShiftScreen`, `CalendrierPeriode`, `point-caissier.js`, `FournisseursScreen`, `LitigesStockInitial.js`, `rapports.js`, `avis-plateformes.js`, `deductions-gerant.js`, `CorrectionPointScreen`, `components/graphiques.js`, `dashboard-global.js`, `RecapPointScreen`, `parametres.js`, `stats-caissiers.js`, `rapportMensuel.js`, `CreditsFournisseursScreen`, `deductionsVerification.js`, `fmt`, `AccueilManager.js`, `verification.js`, `ModifierInventaireScreen`, `LoginScreen`, `ModifierPointScreen`, `login.js`, `app/equipe.js`, `fournisseursAdmin.js`, `livraisons.js`, `depensesSalairesShift`, `app/bouton-avis.js`?**
-  _High betweenness centrality (0.075) - this node is a cross-community bridge._
+- **Why does `useApp()` connect `useTheme` to `InventaireScreen`, `lib/contrats.js`, `brouillons-fournisseurs.js`, `NotificationsProvider`, `ContactsScreen`, `modifier-point.js`, `verification.js`, `recherche.js`, `EcranDashboard.js`, `LitigesScreen`, `EcranModerne.js`, `DepensesScreen`, `accesCalendrier.js`, `DashboardGlobalScreen`, `useStylesTreso`, `accueil.js`, `VentesScreen`, `evenementsDb.js`, `litiges.js`, `ParametresScreen`, `AppContext.js`, `supabase.js`, `point-caissier.js`, `FournisseursScreen`, `presences.js`, `deductions-gerant.js`, `VerificateurScreen`, `dashboard-global.js`, `CorrectionPointScreen`, `avis-plateformes.js`, `credits-fournisseurs.js`, `recap-point.js`, `parametres.js`, `salaires.js`, `stats-caissiers.js`, `CreditsFournisseursScreen`, `lib/administration.js`, `superviseur.js`, `LoginScreen`, `documents.js`, `FicheTravailleur.js`, `DeductionsGerantScreen`, `ModifierPointScreen`, `login.js`, `app/equipe.js`, `creerNotification`, `point-shift.js`, `app/journal.js`, `DemandesExplicationAdminScreen`, `app/_layout.tsx`, `miseAJourFiches.js`?**
+  _High betweenness centrality (0.077) - this node is a cross-community bridge._
+- **Why does `useTheme()` connect `useTheme` to `InventaireScreen`, `brouillons-fournisseurs.js`, `modifier-point.js`, `verification.js`, `recherche.js`, `EcranDashboard.js`, `LitigesScreen`, `DepensesScreen`, `EcranModerne.js`, `DashboardGlobalScreen`, `useStylesTreso`, `accueil.js`, `litiges.js`, `ParametresScreen`, `ChampDate.js`, `supabase.js`, `point-caissier.js`, `FournisseursScreen`, `correctionStockInitial.js`, `presences.js`, `rapports.js`, `deductions-gerant.js`, `VerificateurScreen`, `dashboard-global.js`, `CorrectionPointScreen`, `avis-plateformes.js`, `components/graphiques.js`, `credits-fournisseurs.js`, `dashboardGlobal.js`, `recap-point.js`, `parametres.js`, `stats-caissiers.js`, `BandeauGerant.js`, `CreditsFournisseursScreen`, `AccueilManager.js`, `journaliser`, `LoginScreen`, `ModifierPointScreen`, `login.js`, `app/equipe.js`, `fournisseursAdmin.js`, `creerNotification`, `point-shift.js`, `app/journal.js`?**
+  _High betweenness centrality (0.074) - this node is a cross-community bridge._
 - **Why does `recherche_globale()` connect `recherche_globale` to `tresorerie_dus`, `tresorerie_cheques`, `tresorerie_depenses_direction`, `tresorerie_cotisations_recues`, `platform_reviews`, `transferts_fond`, `tresorerie_partenaire_lignes`, `points`?**
-  _High betweenness centrality (0.050) - this node is a cross-community bridge._
+  _High betweenness centrality (0.048) - this node is a cross-community bridge._
 - **What connects `name`, `slug`, `version` to the rest of the system?**
-  _1477 weakly-connected nodes found - possible documentation gaps or missing edges._
+  _1521 weakly-connected nodes found - possible documentation gaps or missing edges._
+- **Should `contratsSignesDb.js` be split into smaller, more focused modules?**
+  _Cohesion score 0.09491525423728814 - nodes in this community are weakly interconnected._
 - **Should `exportRapportMensuel.js` be split into smaller, more focused modules?**
-  _Cohesion score 0.08594566353187043 - nodes in this community are weakly interconnected._
+  _Cohesion score 0.0673992673992674 - nodes in this community are weakly interconnected._
 - **Should `InventaireScreen` be split into smaller, more focused modules?**
   _Cohesion score 0.10663983903420524 - nodes in this community are weakly interconnected._
-- **Should `lib/contrats.js` be split into smaller, more focused modules?**
-  _Cohesion score 0.061031664964249235 - nodes in this community are weakly interconnected._
