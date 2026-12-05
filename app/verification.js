@@ -35,6 +35,7 @@ import { estPhotoEnAttente } from '../lib/photoQueue'
 import { photosDeLigne, photosDeSaisie } from '../lib/photosFacture'
 import { cloturesPOS, resumerEcartsGlobaux } from '../lib/cloturesCaisse'
 import { depensesSalairesShift } from '../lib/depensesShift'
+import { salairesPayes, resteNonDetaille } from '../lib/depensesVerification'
 import { decisionEcartShiftPOS, SOURCE_DECISION_POS } from '../lib/ecartPOS'
 import { preparerEntreesVerification } from '../lib/entreesVerification'
 import { venteRetenue, venteTheorique } from '../lib/venteMachine'
@@ -3220,6 +3221,54 @@ export default function VerificationScreen() {
                         <Text style={styles.listTotalLabel}>Total dépenses caissiers</Text>
                         <Text style={[styles.listTotalVal, { color: '#A32D2D' }]}>{fmt(total)}</Text>
                       </View>
+                    </View>
+                  </View>
+                )
+              })()}
+              {/* ══════════════════════════════════════
+                  4.6 SALAIRES PAYÉS + TOTAL GÉNÉRAL
+              ══════════════════════════════════════ */}
+              {(() => {
+                const salaires = salairesPayes(detailPoint.presences)
+                const totalFournisseurs = detailPoint.fournisseurs.reduce((s, f) => s + (parseFloat(f.paye) || 0), 0)
+                const totalAchats = detailPoint.depenses.reduce((s, d) => s + (parseFloat(d.montant) || 0), 0)
+                const totalDetaille = totalFournisseurs + totalAchats + salaires.total
+                const reste = pointSelectionne?.valide ? resteNonDetaille(pointSelectionne?.depense_total, totalDetaille) : 0
+                return (
+                  <View style={{ marginBottom: 14 }}>
+                    <Text style={styles.sectionTitre}>Salaires payés ({salaires.lignes.length})</Text>
+                    {salaires.lignes.length === 0 ? (
+                      <View style={styles.emptySection}>
+                        <Text style={styles.emptySectionTxt}>Aucun salaire payé</Text>
+                      </View>
+                    ) : (
+                      <View style={[styles.listCard, { marginBottom: 8 }]}>
+                        {salaires.lignes.map((p, i) => (
+                          <View key={p.id || i} style={[styles.listRow, i === salaires.lignes.length - 1 && { borderBottomWidth: 0 }]}>
+                            <View style={styles.listLeft}>
+                              <Text style={styles.listLabel}>{p.travailleur_nom || 'Sans nom'}</Text>
+                              {!!p.shift_nom && <Text style={styles.listSub}>{p.shift_nom}</Text>}
+                            </View>
+                            <Text style={[styles.listVal, { color: '#A32D2D' }]}>{fmt(p.paye)}</Text>
+                          </View>
+                        ))}
+                        <View style={styles.listTotalRow}>
+                          <Text style={styles.listTotalLabel}>Total salaires</Text>
+                          <Text style={[styles.listTotalVal, { color: '#A32D2D' }]}>{fmt(salaires.total)}</Text>
+                        </View>
+                      </View>
+                    )}
+
+                    <View style={[styles.listCard, { backgroundColor: '#FAECE7', borderColor: '#F09595' }]}>
+                      <View style={[styles.listRow, { borderBottomWidth: 0, paddingVertical: 6 }]}>
+                        <Text style={[styles.listTotalLabel, { color: '#993C1D', fontSize: 13 }]}>TOTAL DÉPENSES DE LA JOURNÉE</Text>
+                        <Text style={[styles.listTotalVal, { color: '#A32D2D', fontSize: 16 }]}>{fmt(totalDetaille)}</Text>
+                      </View>
+                      {Math.abs(reste) >= 1 && (
+                        <Text style={[styles.listSub, { color: '#A32D2D', paddingBottom: 6 }]}>
+                          Le point retient {fmt(pointSelectionne?.depense_total || 0)} de dépenses : le détail ci-dessus fait {fmt(Math.abs(reste))} de {reste > 0 ? 'moins' : 'plus'}.
+                        </Text>
+                      )}
                     </View>
                   </View>
                 )
