@@ -19,13 +19,9 @@
 //  POS_URL, POS_CLE_SERVICE (déjà là pour publier-notes-pos et import-contacts-pos).
 //  Déploiement : npx supabase functions deploy stats-pos --project-ref wlwotzxnzowbkbfcpnyi
 //
-//  Étape suivante (phase 3, quand cette version de l'application est partout) :
-//  fermer les 5 fonctions à la clé publique dans pos-samer-cloud —
-//    REVOKE EXECUTE ON FUNCTION public.stats_dashboard(date, date, uuid), public.stats_plats(date, date, uuid),
-//      public.stats_services(date, date), public.kdo_services(uuid[]), public.plats_services(uuid[])
-//      FROM PUBLIC, anon, authenticated;
-//    GRANT EXECUTE ON FUNCTION … (les mêmes) TO service_role;
-//  puis retirer l'ancien chemin direct de lib/statsPOSDb.js et la clé écrite en clair.
+//  Phase 3 FAITE le 05/12/2026 : les 5 fonctions sont fermées à la clé publique
+//  dans pos-samer-cloud (pos_cloud_phase3_fermeture.sql) et l'application n'a
+//  plus d'appel direct (lib/statsPOSDb.js).
 // =====================================================================
 
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2'

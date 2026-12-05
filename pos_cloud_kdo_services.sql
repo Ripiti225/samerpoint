@@ -37,4 +37,7 @@ as $$
   ) x;
 $$;
 
-grant execute on function public.kdo_services(uuid[]) to anon;
+-- Phase 3 (05/12/2026) : fermé à la clé publique ; seule la fonction stats-pos de Samtrackly
+-- (clé privée) l'appelle. Ne jamais redonner l'accès à anon / authenticated.
+revoke execute on function public.kdo_services(uuid[]) from public, anon, authenticated;
+grant execute on function public.kdo_services(uuid[]) to service_role;

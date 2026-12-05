@@ -37,7 +37,10 @@ as $$
     from (select * from plats union all select * from supps) t;
 $$;
 
-grant execute on function public.plats_services(uuid[]) to anon, authenticated;
+-- Phase 3 (05/12/2026) : fermé à la clé publique ; seule la fonction stats-pos de Samtrackly
+-- (clé privée) l'appelle. Ne jamais redonner l'accès à anon / authenticated.
+revoke execute on function public.plats_services(uuid[]) from public, anon, authenticated;
+grant execute on function public.plats_services(uuid[]) to service_role;
 
 -- Vérification :
 -- select public.plats_services(array(select id from services_caisse order by ouvert_le desc limit 2));

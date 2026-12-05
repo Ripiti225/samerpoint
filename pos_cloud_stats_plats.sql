@@ -48,7 +48,10 @@ select coalesce(jsonb_agg(x order by x.qte, x.nom), '[]') from (
 ) x;
 $$;
 
-grant execute on function public.stats_plats(date, date, uuid) to anon, authenticated;
+-- Phase 3 (05/12/2026) : fermé à la clé publique ; seule la fonction stats-pos de Samtrackly
+-- (clé privée) l'appelle. Ne jamais redonner l'accès à anon / authenticated.
+revoke execute on function public.stats_plats(date, date, uuid) from public, anon, authenticated;
+grant execute on function public.stats_plats(date, date, uuid) to service_role;
 
 -- Vérification : la liste des plats, les moins vendus d'abord.
 -- select public.stats_plats(current_date - 30, current_date);

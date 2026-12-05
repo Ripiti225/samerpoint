@@ -95,7 +95,10 @@ select jsonb_build_object(
 );
 $$;
 
-grant execute on function public.stats_dashboard(date, date, uuid) to anon, authenticated;
+-- Phase 3 (05/12/2026) : fermé à la clé publique ; seule la fonction stats-pos de Samtrackly
+-- (clé privée) l'appelle. Ne jamais redonner l'accès à anon / authenticated.
+revoke execute on function public.stats_dashboard(date, date, uuid) from public, anon, authenticated;
+grant execute on function public.stats_dashboard(date, date, uuid) to service_role;
 
 -- Vérification : doit renvoyer un objet JSON avec « totaux », « par_heure »…
 -- select public.stats_dashboard(current_date - 7, current_date);
@@ -128,7 +131,10 @@ as $$
   ) x;
 $$;
 
-grant execute on function public.stats_services(date, date) to anon, authenticated;
+-- Phase 3 (05/12/2026) : fermé à la clé publique ; seule la fonction stats-pos de Samtrackly
+-- (clé privée) l'appelle. Ne jamais redonner l'accès à anon / authenticated.
+revoke execute on function public.stats_services(date, date) from public, anon, authenticated;
+grant execute on function public.stats_services(date, date) to service_role;
 
 -- Vérification : une liste de { s, u, nb, ca }.
 -- select public.stats_services(current_date - 7, current_date);
